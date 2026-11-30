@@ -1,0 +1,15 @@
+node_modules/
+dist/
+www/
+ai-backend/node_modules/
+ai-backend/.env
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/.idea/
+.DS_Store
+*.log
+/android/keystore.properties
+.env

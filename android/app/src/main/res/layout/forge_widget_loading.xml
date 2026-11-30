@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical"
+    android:padding="12dp" android:background="#142235">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="FORGE" android:textColor="#B9F4FF" android:textStyle="bold" android:textSize="14sp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Preparando widget…" android:textColor="#F1FAFF" android:textSize="12sp" android:paddingTop="5dp" />
+</LinearLayout>
