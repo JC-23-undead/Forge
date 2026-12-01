@@ -191,12 +191,16 @@ Reglas obligatorias:
 - Si una polea no tiene agarre/manija/cuerda visible o declarado, NO prescribas ejercicios que requieran sujetarla; indícalo como limitación.
 - Incluye movimientos variados y eficaces: flexiones y sus progresiones cuando sean adecuadas; empujes, remos, trabajo de dorsales, deltoides laterales/posteriores, bíceps y tríceps. Incluye extensión de tríceps en polea SOLO si se ve o declara un agarre seguro compatible.
 - Respeta días disponibles, tiempo, nivel, objetivo, zonas prioritarias y limitaciones. Evita repetir el mismo ejercicio exacto en sesiones del mismo grupo muscular cuando existan alternativas.
-- Frecuencia solicitada: cada grupo muscular principal (chest, back, legs, shoulders, arms) debe recibir exactamente ${frequency} estímulos semanales, distribuidos con recuperación razonable. En cada sesión, incluye un array muscles con las categorías realmente entrenadas usando solo chest, back, legs, shoulders, arms, core. Si los días son 2 o 3, usa cuerpo completo; con 4 o 5 días organiza una división que cumpla la frecuencia. Devuelve exactamente ${days} sesiones en schedule.
+- Frecuencia solicitada: chest, back, legs, shoulders, arms y core deben recibir exactamente ${frequency} estímulos semanales, distribuidos con recuperación razonable. En cada sesión, incluye un array muscles con las categorías realmente entrenadas usando solo chest, back, legs, shoulders, arms, core. Con 2 días, usa cuerpo completo ambos días. Con 3 días y frecuencia 2, usa dos días de cuerpo completo y un día breve de movilidad/recuperación; con frecuencia 3, usa cuerpo completo los tres días. Con 4 o 5 días, organiza una división que cumpla exactamente la frecuencia. Devuelve exactamente ${days} sesiones en schedule.
 - No conviertas todos los días en sesiones largas. Ajusta a ${minutes} minutos, normalmente 3–6 ejercicios por sesión según el tiempo.
 - Hipertrofia: normalmente 2–4 series por ejercicio, 6–20 repeticiones según movimiento, descansos de 60–180 segundos. No pongas 5 series en todo.
 - Prioriza técnica y progresión. No recomiendes fallo muscular en cada serie. Evita ejercicios que agraven limitaciones.
 - Nombres y explicaciones en español claro. Sin RIR, jerga innecesaria ni claims médicos. No inventes ejercicios imposibles con el equipo descrito.
-- Considera que el peso corporal también es equipo: flexiones, variantes inclinadas/declinadas y ejercicios de core.
+- Considera que el peso corporal también es una carga de entrenamiento. Usa el peso corporal, la estatura y el rendimiento declarado para escoger una progresión adecuada, pero NUNCA deduzcas la capacidad solo del peso o del IMC.
+- Usa bodyProfile (peso, estatura, edad) y performanceNotes como contexto real. Si el usuario declara, por ejemplo, flexiones 3×15, no le asignes flexiones inclinadas de principiante: ofrece una variante más exigente o una progresión medible. Si declara dominadas, solo prescribe dominadas cuando también conste una barra disponible.
+- El abdomen/core es obligatorio: incluye ejercicios directos de abdomen (plancha, dead bug, crunch inverso, elevaciones de rodillas, plancha lateral u otras variantes apropiadas) con frecuencia ${frequency} veces por semana, reflejándolo en muscles como core.
+- La variedad es obligatoria: no repitas el nombre exacto de ningún ejercicio en la semana; cambia también el patrón o ángulo para cada segundo estímulo de pecho, espalda, hombros, brazos y piernas. No basta con cambiar el orden o el nombre de la sesión.
+- Adapta series y dificultad al nivel: principiante 2–3 series, intermedio 3–4, avanzado 3–4. No uses 5 series por defecto ni la misma prescripción para todos los ejercicios.
 - Devuelve un máximo de 7 ejercicios por sesión. Cada día debe incluir al menos 3 ejercicios, salvo movilidad suave.
 - En equipment, diferencia claramente lo que se ve con certeza de lo que solo se infiere; si la foto no permite identificar algo, dilo.`;
 
@@ -206,6 +210,13 @@ Reglas obligatorias:
       equipmentNotes: safeString(profile.equipmentNotes, 500),
       focus: Array.isArray(profile.focus) ? profile.focus.slice(0, 8) : [],
       limitations: safeString(profile.limitations, 250),
+      performanceNotes: safeString(profile.performanceNotes, 500),
+      bodyProfile: {
+        weightKg: Number.isFinite(Number(profile.bodyProfile?.weightKg)) ? Number(profile.bodyProfile.weightKg) : null,
+        heightCm: Number.isFinite(Number(profile.bodyProfile?.heightCm)) ? Number(profile.bodyProfile.heightCm) : null,
+        age: Number.isFinite(Number(profile.bodyProfile?.age)) ? Number(profile.bodyProfile.age) : null,
+        sex: safeString(profile.bodyProfile?.sex, 20)
+      },
       recentWorkouts: Array.isArray(profile.recentWorkouts) ? profile.recentWorkouts.slice(-8) : []
     }).slice(0, 9000)}\n\nAnaliza las fotos adjuntas como evidencia del equipo disponible y genera la rutina con la estructura JSON solicitada.`;
 
@@ -247,7 +258,11 @@ Reglas obligatorias:
     if (cleanSchedule.some((day) => day.items.length < 3)) {
       throw new Error("Una de las sesiones generadas quedó incompleta. Vuelve a intentarlo.");
     }
-    const mainMuscles = profile.goal === "mobility" ? ["legs", "back", "shoulders"] : ["chest", "back", "legs", "shoulders", "arms"];
+    const normalizedExerciseNames = cleanSchedule.flatMap((day) => day.items.map((exercise) => exercise.name.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim()));
+    if (new Set(normalizedExerciseNames).size !== normalizedExerciseNames.length) {
+      throw new Error("La rutina repitió ejercicios durante la semana. Vuelve a generarla para obtener más variedad.");
+    }
+    const mainMuscles = profile.goal === "mobility" ? ["legs", "back", "shoulders", "core"] : ["chest", "back", "legs", "shoulders", "arms", "core"];
     const frequencyCheck = Object.fromEntries(mainMuscles.map((muscle) => [muscle, cleanSchedule.filter((day) => day.muscles.includes(muscle)).length]));
     if (mainMuscles.some((muscle) => frequencyCheck[muscle] !== frequency)) {
       console.warn("FORGE AI routine frequency validation failed:", frequencyCheck, "expected:", frequency);
