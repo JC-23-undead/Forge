@@ -16,6 +16,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -42,6 +43,42 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
         p.setColor(0xFF55DDF8); c.drawArc(r,-90,Math.max(0,Math.min(100,percent))*3.6f,false,p);
         p.setStyle(Paint.Style.FILL); p.setColor(0xFFF0FAFF); p.setTextAlign(Paint.Align.CENTER); p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD)); p.setTextSize(size*.23f);
         c.drawText(center,size/2f,size*.55f,p);
+        return b;
+    }
+
+    private static Bitmap weeklySupplementRing(JSONObject item, int size){
+        Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888); Canvas canvas=new Canvas(b);
+        float center=size/2f, radius=size*.37f, stroke=size*.075f;
+        RectF oval=new RectF(center-radius,center-radius,center+radius,center+radius);
+        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(stroke); p.setStrokeCap(Paint.Cap.ROUND);
+        Set<String> completed=new HashSet<>();
+        JSONArray dates=item.optJSONArray("takenDates");
+        if(dates!=null)for(int i=0;i<dates.length();i++)completed.add(dates.optString(i));
+        Calendar monday=Calendar.getInstance();monday.set(Calendar.HOUR_OF_DAY,0);monday.set(Calendar.MINUTE,0);monday.set(Calendar.SECOND,0);monday.set(Calendar.MILLISECOND,0);
+        int dow=monday.get(Calendar.DAY_OF_WEEK);int back=(dow+5)%7;monday.add(Calendar.DAY_OF_MONTH,-back);
+        SimpleDateFormat fmt=new SimpleDateFormat("yyyy-MM-dd",Locale.US);
+        float segment=360f/7f, gap=5f;
+        String[] labels={"L","M","X","J","V","S","D"};
+        for(int i=0;i<7;i++){
+            Calendar day=(Calendar)monday.clone();day.add(Calendar.DAY_OF_MONTH,i);
+            boolean done=completed.contains(fmt.format(day.getTime()));
+            p.setColor(done?0xFF55DCCB:0xFF344154);
+            canvas.drawArc(oval,-90+i*segment+gap/2f,segment-gap,false,p);
+            double angle=Math.toRadians(-90+i*segment+segment/2f);
+            float tx=center+(float)Math.cos(angle)*size*.475f, ty=center+(float)Math.sin(angle)*size*.475f;
+            p.setStyle(Paint.Style.FILL);p.setColor(done?0xFFBFFFF3:0xFF8190A5);p.setTextAlign(Paint.Align.CENTER);
+            p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));p.setTextSize(size*.065f);
+            canvas.drawText(labels[i],tx,ty+size*.022f,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(stroke);p.setStrokeCap(Paint.Cap.ROUND);
+        }
+        // Minimal supplement jar in the center of the weekly ring.
+        p.setStyle(Paint.Style.FILL);p.setColor(0xFFB8A6FF);
+        float jarW=size*.30f,jarH=size*.34f,left=center-jarW/2f,top=center-jarH/2f+size*.025f;
+        canvas.drawRoundRect(new RectF(center-jarW*.27f,top-size*.10f,center+jarW*.27f,top+size*.015f),size*.025f,size*.025f,p);
+        p.setColor(0xFFE9E4FF);canvas.drawRoundRect(new RectF(left,top, left+jarW,top+jarH),size*.045f,size*.045f,p);
+        p.setColor(0xFF6957A9);canvas.drawRoundRect(new RectF(left+jarW*.12f,top+jarH*.38f,left+jarW*.88f,top+jarH*.65f),size*.025f,size*.025f,p);
+        p.setColor(0xFFFFFFFF);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));p.setTextSize(size*.075f);
+        String supplementLabel=(item.optString("name","")+" "+item.optString("category","")).toLowerCase(Locale.ROOT).contains("creatina")?"CREA":"SUP";
+        canvas.drawText(supplementLabel,center,top+jarH*.55f,p);
         return b;
     }
 
@@ -139,6 +176,7 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
                 active++; if(shown>=3)continue; shown++;
                 String sid=item.optString("id",""); boolean done=taken.contains(sid);
                 RemoteViews row=new RemoteViews(c.getPackageName(),compact?R.layout.forge_widget_supplement_row_compact:R.layout.forge_widget_supplement_row);
+                row.setImageViewBitmap(R.id.widgetSupplementWeekRing,weeklySupplementRing(item,160));
                 row.setTextViewText(R.id.widgetSupplementName,item.optString("name","Suplemento"));
                 String dose=(item.optString("amount","")+" "+item.optString("unit","")).trim();
                 String schedule=item.optString("schedule","");
@@ -167,6 +205,16 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
                 android.content.SharedPreferences p=c.getSharedPreferences("forge_widget",0); String date=today();
                 Set<String> taken=p.getString("takenDate","").equals(date)?takenSet(p.getString("takenIds","[]")):new HashSet<>();
                 taken.add(sid); JSONArray a=new JSONArray(); for(String x:taken)a.put(x);
+                try {
+                    JSONArray supplements=new JSONArray(p.getString("supplements","[]"));
+                    for(int n=0;n<supplements.length();n++){
+                        JSONObject item=supplements.optJSONObject(n);if(item==null||!sid.equals(item.optString("id")))continue;
+                        JSONArray history=item.optJSONArray("takenDates");if(history==null)history=new JSONArray();
+                        boolean exists=false;for(int j=0;j<history.length();j++)if(date.equals(history.optString(j)))exists=true;
+                        if(!exists)history.put(date);item.put("takenDates",history);break;
+                    }
+                    p.edit().putString("supplements",supplements.toString()).apply();
+                } catch(Exception ignored) {}
                 p.edit().putString("takenDate",date).putString("takenIds",a.toString()).apply(); updateAll(c);
             }
         }

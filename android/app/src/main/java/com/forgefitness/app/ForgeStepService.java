@@ -29,6 +29,7 @@ public class ForgeStepService extends Service implements SensorEventListener {
     @Override public void onCreate() {
         super.onCreate();
         prefs = getSharedPreferences("forge_steps", MODE_PRIVATE);
+        if (!prefs.getBoolean("enabled", false)) { stopSelf(); return; }
         createChannel();
         startAsForeground();
         sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
@@ -38,10 +39,13 @@ public class ForgeStepService extends Service implements SensorEventListener {
         prefs.edit().putBoolean("available", available).apply();
         if (stepCounter != null) sensorManager.registerListener(this, stepCounter, SensorManager.SENSOR_DELAY_NORMAL);
         else if (stepDetector != null) sensorManager.registerListener(this, stepDetector, SensorManager.SENSOR_DELAY_NORMAL);
-        else { stopForeground(true); stopSelf(); }
+        else { prefs.edit().putBoolean("enabled", false).apply(); stopForeground(true); stopSelf(); }
     }
 
-    @Override public int onStartCommand(Intent intent, int flags, int startId) { return START_STICKY; }
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (prefs == null || !prefs.getBoolean("enabled", false)) { stopSelf(); return START_NOT_STICKY; }
+        return START_STICKY;
+    }
 
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
@@ -56,7 +60,7 @@ public class ForgeStepService extends Service implements SensorEventListener {
         Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
         PendingIntent pending = launch == null ? null : PendingIntent.getActivity(this, 7201, launch, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
-        builder.setSmallIcon(getApplicationInfo().icon).setContentTitle("FORGE · Actividad diaria").setContentText("Preparando contador de pasos…").setOngoing(true).setOnlyAlertOnce(true);
+        builder.setSmallIcon(getApplicationInfo().icon).setContentTitle("FORGE · Pasos activos").setContentText("Seguimiento de pasos activado por ti").setOngoing(true).setOnlyAlertOnce(true);
         if (pending != null) builder.setContentIntent(pending);
         Notification notification = builder.build();
         if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH);
@@ -92,7 +96,7 @@ public class ForgeStepService extends Service implements SensorEventListener {
 
     private void updateNotification(int count) {
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
-        builder.setSmallIcon(getApplicationInfo().icon).setContentTitle("FORGE · Pasos de hoy").setContentText(String.format(Locale.getDefault(), " llevas %,d pasos · Seguimiento activo", count)).setOngoing(true).setOnlyAlertOnce(true);
+        builder.setSmallIcon(getApplicationInfo().icon).setContentTitle("FORGE · Pasos de hoy").setContentText(String.format(Locale.getDefault(), "Llevas %,d pasos · seguimiento activo", count)).setOngoing(true).setOnlyAlertOnce(true);
         ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).notify(NOTIFICATION_ID, builder.build());
     }
 

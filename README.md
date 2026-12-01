@@ -1,12 +1,12 @@
-# FORGE 6.9.1 — Android, widget y actualizaciones OTA
+# FORGE 6.9.6 — Android, widget y actualizaciones OTA
 
 Aplicación fitness/nutrición en español, frontend Vite, Capacitor 7, Android nativo y backend Express para funciones de IA.
 
 ## Identidad de la aplicación
 - Nombre: `FORGE`
 - `applicationId`: `com.forgefitness.app`
-- Versión: `6.9.1`
-- `versionCode`: `13`
+- Versión: `6.9.6`
+- `versionCode`: `18`
 - Frontend: `index.html`
 - Proyecto Android: `android/`
 - Backend IA: `ai-backend/`
@@ -34,6 +34,7 @@ Si Gradle no encuentra el SDK, abre `android/` en Android Studio y deja que conf
 - Widget Android adaptable en horizontal y vertical.
 - Distribución compacta y completa, ambas con calorías, hidratación, pasos, suplementos y botones rápidos de agua.
 - Los datos se sincronizan desde FORGE mediante el plugin nativo `ForgeActivityPlugin`.
+- Cada suplemento muestra un anillo semanal; al marcar una toma, se ilumina el día correspondiente.
 - Las acciones de agua y suplementos se guardan localmente y se reflejan en la aplicación al volver a abrirla.
 - El proveedor está declarado en `AndroidManifest.xml` y su metadata en `res/xml/forge_widget_info.xml`.
 
@@ -49,7 +50,7 @@ Para publicar una actualización:
 
 Android siempre solicita confirmación al usuario para instalar la actualización; FORGE no instala APK silenciosamente. El APK actual de desarrollo mantiene la configuración de firma debug para permitir pruebas con instalaciones debug previas. **No distribuyas una APK firmada con debug para producción.** Para publicar al público, crea un keystore release propio, configúralo en `android/keystore.properties` y conserva una copia segura fuera del proyecto. No subas el keystore ni sus contraseñas a GitHub.
 
-El `versionCode` de esta entrega pasa de 12 a 13, requisito para que Android acepte la actualización sobre una instalación con código 12.
+El `versionCode` de esta entrega es 18, superior al código 17 de FORGE 6.9.5. Mantén la misma clave de firma para actualizar instalaciones existentes.
 
 ## Backend FORGE AI
 1. En `ai-backend/`, copia `.env.example` a `.env`.
@@ -66,9 +67,16 @@ El `versionCode` de esta entrega pasa de 12 a 13, requisito para que Android ace
 - `ForgeUpdateReceiver.java`: recepción de descargas y apertura del instalador Android.
 - `ForgeStepService.java`: servicio de conteo de pasos.
 
+## Cambios de FORGE 6.9.6
+- El contador de pasos se activa y pausa manualmente; ya no inicia automáticamente.
+- Las rutinas consideran objetivo, prioridades musculares, días, duración, nivel y equipo de cada perfil.
+- La pantalla de ejercicios reduce texto; técnica y registro de carga quedan plegados. El descanso tiene cuenta regresiva visible y se activa al completar una serie.
+- Se corrigió el formato de envío de fotos de comida a `/api/analyze-food`: Base64 y MIME type se envían como campos separados.
+- El registro de suplementos es más corto y muestra el seguimiento semanal.
+- El widget incluye el anillo de siete días para cada suplemento visible.
+
 ## Validación de esta revisión
-- Se corrigió `MainActivity.onResume()` para que sea `public`, como exige `BridgeActivity`.
-- Se corrigió el manejo de la URI OTA pendiente para no descartarla si Android no consigue abrir el instalador.
-- Se incrementó la versión Android a `6.9.1` / `versionCode 13`.
-- Se comprobaron los XML de recursos, los identificadores de las vistas del widget y la sintaxis de los scripts JavaScript inline.
-- No se pudo ejecutar una compilación Android en este entorno porque no hay Android SDK configurado. La compilación final debe verificarse en tu Windows con los comandos anteriores.
+- Sintaxis de los scripts JavaScript inline comprobada con Node.js.
+- XML de recursos Android parseados correctamente y sin IDs HTML duplicados.
+- Versiones verificadas: `6.9.6` / `versionCode 18`.
+- La compilación Android y las pruebas funcionales deben ejecutarse en Windows con el Android SDK, la clave de firma local y el backend de IA disponible.

@@ -45,6 +45,7 @@ public class ForgeActivityPlugin extends Plugin {
     private void startService(PluginCall call) {
         try {
             android.content.Context context = getContext();
+            context.getSharedPreferences("forge_steps", 0).edit().putBoolean("enabled", true).apply();
             android.content.Intent intent = new android.content.Intent(context, ForgeStepService.class);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent);
             else context.startService(intent);
@@ -67,6 +68,18 @@ public class ForgeActivityPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void stopStepTracking(PluginCall call) {
+        try {
+            android.content.Context context = getContext();
+            context.getSharedPreferences("forge_steps", 0).edit().putBoolean("enabled", false).apply();
+            context.stopService(new android.content.Intent(context, ForgeStepService.class));
+            com.getcapacitor.JSObject out = new com.getcapacitor.JSObject();
+            out.put("stopped", true);
+            call.resolve(out);
+        } catch (Exception e) { call.reject("No se pudo pausar el contador: " + e.getMessage()); }
+    }
+
+    @PluginMethod
     public void getSteps(PluginCall call) { call.resolve(readStepData()); }
 
     private com.getcapacitor.JSObject readStepData() {
@@ -75,6 +88,7 @@ public class ForgeActivityPlugin extends Plugin {
         out.put("count", p.getInt("count", 0));
         out.put("date", p.getString("date", ""));
         out.put("available", p.getBoolean("available", false));
+        out.put("enabled", p.getBoolean("enabled", false));
         out.put("source", "phone");
         return out;
     }
