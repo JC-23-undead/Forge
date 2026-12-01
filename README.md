@@ -1,12 +1,12 @@
-# FORGE 6.9.6 — Android, widget y actualizaciones OTA
+# FORGE 6.9.7 — Android, widget y actualizaciones OTA
 
 Aplicación fitness/nutrición en español, frontend Vite, Capacitor 7, Android nativo y backend Express para funciones de IA.
 
 ## Identidad de la aplicación
 - Nombre: `FORGE`
 - `applicationId`: `com.forgefitness.app`
-- Versión: `6.9.6`
-- `versionCode`: `18`
+- Versión: `6.9.7`
+- `versionCode`: `19`
 - Frontend: `index.html`
 - Proyecto Android: `android/`
 - Backend IA: `ai-backend/`
@@ -50,7 +50,7 @@ Para publicar una actualización:
 
 Android siempre solicita confirmación al usuario para instalar la actualización; FORGE no instala APK silenciosamente. El APK actual de desarrollo mantiene la configuración de firma debug para permitir pruebas con instalaciones debug previas. **No distribuyas una APK firmada con debug para producción.** Para publicar al público, crea un keystore release propio, configúralo en `android/keystore.properties` y conserva una copia segura fuera del proyecto. No subas el keystore ni sus contraseñas a GitHub.
 
-El `versionCode` de esta entrega es 18, superior al código 17 de FORGE 6.9.5. Mantén la misma clave de firma para actualizar instalaciones existentes.
+El `versionCode` de esta entrega es 19, superior al código 18 de FORGE 6.9.6. Mantén la misma clave de firma para actualizar instalaciones existentes.
 
 ## Backend FORGE AI
 1. En `ai-backend/`, copia `.env.example` a `.env`.
@@ -66,6 +66,12 @@ El `versionCode` de esta entrega es 18, superior al código 17 de FORGE 6.9.5. M
 - `ForgeActivityPlugin.java`: puente nativo de pasos, widget, actualizaciones y guardado de insignias.
 - `ForgeUpdateReceiver.java`: recepción de descargas y apertura del instalador Android.
 - `ForgeStepService.java`: servicio de conteo de pasos.
+
+## Cambios de FORGE 6.9.7
+- El reinicio manual de hidratación sincroniza el cero con el widget Android para impedir que reaparezca el valor anterior.
+- La aplicación detecta el cambio de fecha local mientras permanece abierta y refresca los indicadores diarios.
+- El receptor OTA usa la acción de instalación de paquetes de Android y otorga acceso de lectura al APK al instalador.
+- Se conserva la sincronización de agua añadida desde el widget.
 
 ## Cambios de FORGE 6.9.6
 - El contador de pasos se activa y pausa manualmente; ya no inicia automáticamente.

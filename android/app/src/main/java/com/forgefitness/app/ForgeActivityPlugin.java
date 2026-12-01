@@ -120,6 +120,28 @@ public class ForgeActivityPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void resetWidgetWater(PluginCall call) {
+        try {
+            String date = call.getString("date", "");
+            if (date.isEmpty()) {
+                call.reject("No se recibió la fecha del reinicio.");
+                return;
+            }
+            android.content.SharedPreferences prefs = getContext().getSharedPreferences("forge_widget", 0);
+            // An explicit reset must override the previous max-water merge used for widget additions.
+            prefs.edit().putString("date", date).putInt("water", 0).apply();
+            ForgeWidgetProvider.updateAll(getContext());
+            com.getcapacitor.JSObject out = new com.getcapacitor.JSObject();
+            out.put("reset", true);
+            out.put("date", date);
+            out.put("water", 0);
+            call.resolve(out);
+        } catch (Exception e) {
+            call.reject("No se pudo reiniciar la hidratación del widget: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
     public void getWidgetData(PluginCall call) {
         try {
             android.content.SharedPreferences p = getContext().getSharedPreferences("forge_widget", 0);
@@ -233,9 +255,78 @@ public class ForgeActivityPlugin extends Plugin {
             request.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setDestinationInExternalFilesDir(getContext(), android.os.Environment.DIRECTORY_DOWNLOADS, "forge-update.apk");
             long id = ((android.app.DownloadManager)getContext().getSystemService(android.content.Context.DOWNLOAD_SERVICE)).enqueue(request);
-            getContext().getSharedPreferences("forge_updater", 0).edit().putLong("download_id", id).apply();
+            getContext().getSharedPreferences("forge_updater", 0).edit()
+                    .putLong("download_id", id).putBoolean("install_started", false).remove("pending_uri").apply();
             com.getcapacitor.JSObject out = new com.getcapacitor.JSObject(); out.put("started", true); out.put("downloadId", id); call.resolve(out);
         } catch(Exception e) { call.reject("No se pudo iniciar la descarga: " + e.getMessage()); }
+    }
+
+    @PluginMethod
+    public void getUpdateDownloadStatus(PluginCall call) {
+        try {
+            android.content.SharedPreferences prefs = getContext().getSharedPreferences("forge_updater", 0);
+            long id = prefs.getLong("download_id", -1);
+            com.getcapacitor.JSObject out = new com.getcapacitor.JSObject();
+            if (id < 0) {
+                out.put("status", "unknown");
+                call.resolve(out);
+                return;
+            }
+            android.app.DownloadManager dm = (android.app.DownloadManager) getContext().getSystemService(android.content.Context.DOWNLOAD_SERVICE);
+            android.database.Cursor cursor = dm.query(new android.app.DownloadManager.Query().setFilterById(id));
+            if (cursor == null) throw new Exception("No se pudo consultar la descarga.");
+            try {
+                if (!cursor.moveToFirst()) {
+                    out.put("status", "unknown");
+                } else {
+                    int status = cursor.getInt(cursor.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_STATUS));
+                    long total = cursor.getLong(cursor.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                    long downloaded = cursor.getLong(cursor.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                    out.put("totalBytes", total);
+                    out.put("downloadedBytes", downloaded);
+                    out.put("progress", total > 0 ? Math.min(100, (int) ((downloaded * 100L) / total)) : 0);
+                    if (status == android.app.DownloadManager.STATUS_SUCCESSFUL) {
+                        out.put("status", "successful");
+                        Uri uri = dm.getUriForDownloadedFile(id);
+                        if (uri == null) throw new Exception("Android no encontró el APK descargado.");
+                        prefs.edit().putString("pending_uri", uri.toString()).apply();
+                    } else if (status == android.app.DownloadManager.STATUS_FAILED) {
+                        int reason = cursor.getInt(cursor.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_REASON));
+                        out.put("status", "failed");
+                        out.put("reason", reason);
+                    } else if (status == android.app.DownloadManager.STATUS_PAUSED) {
+                        out.put("status", "paused");
+                    } else if (status == android.app.DownloadManager.STATUS_RUNNING) {
+                        out.put("status", "running");
+                    } else {
+                        out.put("status", "pending");
+                    }
+                }
+            } finally { cursor.close(); }
+            call.resolve(out);
+        } catch (Exception e) {
+            call.reject("No se pudo comprobar la descarga: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void installDownloadedUpdate(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
+                call.reject("ACTIVA EL PERMISO PARA INSTALAR APLICACIONES DESDE FORGE.", "INSTALL_PERMISSION_REQUIRED");
+                return;
+            }
+            boolean started = ForgeUpdateReceiver.tryInstallPending(getActivity());
+            if (!started) {
+                call.reject("El APK aún no está listo para instalarse.");
+                return;
+            }
+            com.getcapacitor.JSObject out = new com.getcapacitor.JSObject();
+            out.put("started", true);
+            call.resolve(out);
+        } catch (Exception e) {
+            call.reject("No se pudo abrir el instalador de Android: " + e.getMessage());
+        }
     }
 
     @PluginMethod

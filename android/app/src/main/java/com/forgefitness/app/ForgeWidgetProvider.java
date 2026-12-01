@@ -83,16 +83,34 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
     }
 
     private static Bitmap glass(int percent){
-        int w=120,h=190; Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888); Canvas c=new Canvas(b);
-        Paint p=new Paint(3); float left=25,right=95,top=12,bottom=178;
+        int w=140,h=190; Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888); Canvas c=new Canvas(b);
+        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG); float left=31,right=109,top=16,bottom=176;
         PathHolder glass=new PathHolder(left,top,right,bottom);
-        p.setColor(0xFF63DFFF); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); c.drawPath(glass.path,p);
+        // Soft shadow gives the glass depth without a heavy neon outline.
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(8); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(0x2236C9F4);
+        c.drawPath(glass.path,p);
         c.save(); c.clipPath(glass.path);
-        float level=bottom-(bottom-top)*Math.max(0,Math.min(100,percent))/100f;
-        p.setStyle(Paint.Style.FILL); p.setColor(0xAA159DDA); c.drawRect(left,level,right,bottom,p);
-        p.setColor(0x995BEAFF); p.setStrokeWidth(2); c.drawLine(left+8,level+3,right-8,level+3,p);
+        p.setStyle(Paint.Style.FILL); p.setColor(0x141C9FD8); c.drawRect(left,top,right,bottom,p);
+        float pct=Math.max(0,Math.min(100,percent))/100f;
+        float level=bottom-(bottom-top)*pct;
+        if(pct>0){
+            p.setColor(0xCC168EC5); c.drawRect(left,level,right,bottom,p);
+            android.graphics.Path wave=new android.graphics.Path();
+            wave.moveTo(left,level+3); wave.cubicTo(left+18,level-5,right-18,level+10,right,level+1);
+            wave.lineTo(right,bottom); wave.lineTo(left,bottom); wave.close();
+            p.setColor(0xCC35C8EF); c.drawPath(wave,p);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2); p.setColor(0xAA9AF1FF);
+            c.drawPath(wave,p);
+        }
         c.restore();
-        p.setStyle(Paint.Style.STROKE); p.setColor(0xFFB9F4FF); p.setStrokeWidth(2); c.drawRoundRect(new RectF(left+9,top+10,left+18,bottom-10),5,5,p);
+        // Glass silhouette and rim.
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4); p.setColor(0xFF9CEBFA); c.drawPath(glass.path,p);
+        p.setStrokeWidth(2); p.setColor(0xFFE2FAFF); c.drawArc(new RectF(left-1,top-5,right+1,top+8),0,180,false,p);
+        p.setStrokeWidth(3); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(0xFFB9F4FF);
+        c.drawLine(left+12,top+22,left+19,bottom-24,p);
+        p.setStyle(Paint.Style.FILL); p.setColor(0x887DF0FF);
+        c.drawCircle(right-15,Math.max(top+30,Math.min(bottom-25,level+24)),2.5f,p);
+        c.drawCircle(right-23,Math.max(top+40,Math.min(bottom-18,level+43)),1.8f,p);
         return b;
     }
     private static class PathHolder {
@@ -144,7 +162,7 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
         int minWidth=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,280);
         int minHeight=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,285);
         // Compact mode keeps every metric, supplement row and quick action visible at smaller sizes.
-        boolean compact=(minWidth<270 || minHeight<275);
+        boolean compact=(minWidth<310 || minHeight<330);
         int layout=compact?R.layout.forge_widget_compact:R.layout.forge_widget;
         RemoteViews v=new RemoteViews(c.getPackageName(),layout);
         int calPct=Math.min(100,Math.round(kcal*100f/goal)), waterPct=Math.min(100,Math.round(water*100f/waterGoal));
@@ -175,13 +193,15 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
                 JSONObject item=list.optJSONObject(i); if(item==null||!"Activo".equalsIgnoreCase(item.optString("status","Activo")))continue;
                 active++; if(shown>=3)continue; shown++;
                 String sid=item.optString("id",""); boolean done=taken.contains(sid);
-                RemoteViews row=new RemoteViews(c.getPackageName(),compact?R.layout.forge_widget_supplement_row_compact:R.layout.forge_widget_supplement_row);
+                boolean creatine=(item.optString("name","")+" "+item.optString("category","")).toLowerCase(Locale.ROOT).contains("creatina");
+                int rowLayout=creatine?(compact?R.layout.forge_widget_creatine_row_compact:R.layout.forge_widget_creatine_row):(compact?R.layout.forge_widget_supplement_row_compact:R.layout.forge_widget_supplement_row);
+                RemoteViews row=new RemoteViews(c.getPackageName(),rowLayout);
                 row.setImageViewBitmap(R.id.widgetSupplementWeekRing,weeklySupplementRing(item,160));
                 row.setTextViewText(R.id.widgetSupplementName,item.optString("name","Suplemento"));
                 String dose=(item.optString("amount","")+" "+item.optString("unit","")).trim();
                 String schedule=item.optString("schedule","");
                 row.setTextViewText(R.id.widgetSupplementDose,(dose.isEmpty()?item.optString("frequency","Según registro"):dose)+(schedule.isEmpty()?"":" · "+schedule));
-                row.setTextViewText(R.id.widgetSupplementAction,done?"✓ TOMADA":"TOMAR");
+                row.setTextViewText(R.id.widgetSupplementAction,done?"✓ Tomada":"Tomar");
                 Intent action=new Intent(c,ForgeWidgetProvider.class); action.setAction(ACTION_SUPPLEMENT); action.putExtra(EXTRA_SUPPLEMENT_ID,sid);
                 PendingIntent pi=PendingIntent.getBroadcast(c,2000+i,action,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                 row.setOnClickPendingIntent(R.id.widgetSupplementAction,pi);

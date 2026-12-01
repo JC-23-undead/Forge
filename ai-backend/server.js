@@ -166,6 +166,109 @@ No recomiendes entrenar con dolor agudo ni llevar todos los ejercicios al fallo.
   }
 });
 
+app.post("/api/generate-workout", async (req, res) => {
+  try {
+    const body = safeObject(req.body);
+    const profile = safeObject(body.profile);
+    const images = Array.isArray(body.images) ? body.images.slice(0, 4) : [];
+    const days = Math.max(2, Math.min(5, Number(profile.days) || 3));
+    const frequency = Math.max(2, Math.min(3, Number(profile.frequency) || 2));
+    const minutes = Math.max(15, Math.min(90, Number(profile.minutes) || 45));
+    if (frequency > days) {
+      return res.status(400).json({ error: "La frecuencia elegida no es posible con los días disponibles. Elige menos frecuencia o más días." });
+    }
+
+    const system = `Eres FORGE Coach, especialista prudente en hipertrofia y diseño de rutinas para entrenamiento en casa.
+Responde SOLO JSON válido con esta estructura:
+{
+ "equipmentSummary":"resumen breve del equipo realmente visible o declarado",
+ "equipment":[{"name":"nombre del implemento","purpose":"para qué sirve","limitations":"limitaciones o accesorios que faltan"}],
+ "schedule":[{"name":"nombre de sesión","tag":"etiqueta corta","focus":"objetivo de la sesión","muscles":["chest","back","legs"],"items":[{"name":"ejercicio","muscle":"músculo principal","sets":3,"minReps":8,"maxReps":12,"restSeconds":90,"setup":"posición inicial","execution":"cómo ejecutar el movimiento","return":"cómo volver","warning":"error común o precaución","tip":"indicación técnica breve"}]}],
+ "notes":"explicación breve del reparto semanal y progresión"
+}
+Reglas obligatorias:
+- Diseña una rutina de hipertrofia realista para casa, adaptada a los implementos visibles en las fotos y a las notas escritas. No inventes equipo, cargas ni accesorios.
+- Si una polea no tiene agarre/manija/cuerda visible o declarado, NO prescribas ejercicios que requieran sujetarla; indícalo como limitación.
+- Incluye movimientos variados y eficaces: flexiones y sus progresiones cuando sean adecuadas; empujes, remos, trabajo de dorsales, deltoides laterales/posteriores, bíceps y tríceps. Incluye extensión de tríceps en polea SOLO si se ve o declara un agarre seguro compatible.
+- Respeta días disponibles, tiempo, nivel, objetivo, zonas prioritarias y limitaciones. Evita repetir el mismo ejercicio exacto en sesiones del mismo grupo muscular cuando existan alternativas.
+- Frecuencia solicitada: cada grupo muscular principal (chest, back, legs, shoulders, arms) debe recibir exactamente ${frequency} estímulos semanales, distribuidos con recuperación razonable. En cada sesión, incluye un array muscles con las categorías realmente entrenadas usando solo chest, back, legs, shoulders, arms, core. Si los días son 2 o 3, usa cuerpo completo; con 4 o 5 días organiza una división que cumpla la frecuencia. Devuelve exactamente ${days} sesiones en schedule.
+- No conviertas todos los días en sesiones largas. Ajusta a ${minutes} minutos, normalmente 3–6 ejercicios por sesión según el tiempo.
+- Hipertrofia: normalmente 2–4 series por ejercicio, 6–20 repeticiones según movimiento, descansos de 60–180 segundos. No pongas 5 series en todo.
+- Prioriza técnica y progresión. No recomiendes fallo muscular en cada serie. Evita ejercicios que agraven limitaciones.
+- Nombres y explicaciones en español claro. Sin RIR, jerga innecesaria ni claims médicos. No inventes ejercicios imposibles con el equipo descrito.
+- Considera que el peso corporal también es equipo: flexiones, variantes inclinadas/declinadas y ejercicios de core.
+- Devuelve un máximo de 7 ejercicios por sesión. Cada día debe incluir al menos 3 ejercicios, salvo movilidad suave.
+- En equipment, diferencia claramente lo que se ve con certeza de lo que solo se infiere; si la foto no permite identificar algo, dilo.`;
+
+    const prompt = `PERFIL Y REQUISITOS:\n${JSON.stringify({
+      goal: safeString(profile.goal, 80), level: safeString(profile.level, 40), days,
+      frequency, minutes, equipment: safeString(profile.equipment, 80),
+      equipmentNotes: safeString(profile.equipmentNotes, 500),
+      focus: Array.isArray(profile.focus) ? profile.focus.slice(0, 8) : [],
+      limitations: safeString(profile.limitations, 250),
+      recentWorkouts: Array.isArray(profile.recentWorkouts) ? profile.recentWorkouts.slice(-8) : []
+    }).slice(0, 9000)}\n\nAnaliza las fotos adjuntas como evidencia del equipo disponible y genera la rutina con la estructura JSON solicitada.`;
+
+    const parts = [{ text: prompt }];
+    for (const item of images) {
+      const imageBase64 = safeString(item?.data, 5_500_000);
+      const mimeType = safeString(item?.mimeType, 80) || "image/jpeg";
+      if (!imageBase64) continue;
+      parts.push({ inlineData: { mimeType, data: imageBase64.replace(/^data:image\/[^;]+;base64,/, "") } });
+    }
+
+    const data = await callGemini({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: "user", parts }],
+      generationConfig: { maxOutputTokens: 7000, responseMimeType: "application/json" }
+    });
+    const output = data?.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("").trim();
+    const result = extractJson(output);
+    if (!Array.isArray(result.schedule) || result.schedule.length !== days) {
+      throw new Error("La IA no devolvió el número de sesiones solicitado. Inténtalo de nuevo.");
+    }
+
+    const cleanSchedule = result.schedule.map((day, index) => ({
+      name: safeString(day?.name, 50) || `Sesión ${index + 1}`,
+      tag: safeString(day?.tag, 24) || "HIPERTROFIA",
+      focus: safeString(day?.focus, 240),
+      muscles: Array.isArray(day?.muscles) ? day.muscles.filter((muscle) => ["chest", "back", "legs", "shoulders", "arms", "core"].includes(muscle)).slice(0, 6) : [],
+      items: (Array.isArray(day?.items) ? day.items : []).slice(0, 7).map((exercise) => ({
+        name: safeString(exercise?.name, 80), muscle: safeString(exercise?.muscle, 50),
+        sets: Math.max(2, Math.min(5, Number(exercise?.sets) || 3)),
+        minReps: Math.max(5, Math.min(30, Number(exercise?.minReps) || 8)),
+        maxReps: Math.max(6, Math.min(40, Number(exercise?.maxReps) || 12)),
+        restSeconds: Math.max(30, Math.min(240, Number(exercise?.restSeconds) || 90)),
+        setup: safeString(exercise?.setup, 220), execution: safeString(exercise?.execution, 220),
+        return: safeString(exercise?.return, 220), warning: safeString(exercise?.warning, 220),
+        tip: safeString(exercise?.tip, 240)
+      })).filter((exercise) => exercise.name)
+    }));
+    if (cleanSchedule.some((day) => day.items.length < 3)) {
+      throw new Error("Una de las sesiones generadas quedó incompleta. Vuelve a intentarlo.");
+    }
+    const mainMuscles = profile.goal === "mobility" ? ["legs", "back", "shoulders"] : ["chest", "back", "legs", "shoulders", "arms"];
+    const frequencyCheck = Object.fromEntries(mainMuscles.map((muscle) => [muscle, cleanSchedule.filter((day) => day.muscles.includes(muscle)).length]));
+    if (mainMuscles.some((muscle) => frequencyCheck[muscle] !== frequency)) {
+      console.warn("FORGE AI routine frequency validation failed:", frequencyCheck, "expected:", frequency);
+      throw new Error("La rutina generada no respetó la frecuencia muscular solicitada. Vuelve a intentarlo o usa la rutina local.");
+    }
+    return res.json({
+      equipmentSummary: safeString(result.equipmentSummary, 700),
+      equipment: Array.isArray(result.equipment) ? result.equipment.slice(0, 20).map((item) => ({
+        name: safeString(item?.name, 80), purpose: safeString(item?.purpose, 160), limitations: safeString(item?.limitations, 160)
+      })).filter((item) => item.name) : [],
+      schedule: cleanSchedule,
+      frequencyCheck,
+      notes: safeString(result.notes, 700),
+      frequency, days
+    });
+  } catch (error) {
+    console.error("Error /api/generate-workout:", error);
+    return res.status(error.status || 500).json({ error: error.message || "No se pudo generar la rutina." });
+  }
+});
+
 app.post("/api/analyze-food", async (req, res) => {
   try {
     const body = safeObject(req.body);
