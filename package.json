@@ -1,6 +1,6 @@
 {
   "name": "forge-system",
-  "version": "6.9.19",
+  "version": "6.9.20",
   "private": true,
   "type": "module",
   "scripts": {
