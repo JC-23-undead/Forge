@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ForgeActivityPlugin.class);
+        registerPlugin(ForgeSpeechPlugin.class);
         super.onCreate(savedInstanceState);
     }
 
