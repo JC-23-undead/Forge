@@ -106,7 +106,9 @@ public class ForgeActivityPlugin extends Plugin {
                     .putInt("calories", call.getInt("calories", 0))
                     .putInt("calorieGoal", call.getInt("calorieGoal", 2000))
                     .putInt("water", water).putInt("waterGoal", call.getInt("waterGoal", 2000))
-                    .putInt("steps", call.getInt("steps", 0)).apply();
+                    .putInt("steps", call.getInt("steps", 0))
+                    .putInt("trainingGoal", call.getInt("trainingGoal", 3))
+                    .putInt("trainingDone", call.getInt("trainingDone", 0)).apply();
             org.json.JSONArray supplements = call.getData().optJSONArray("supplements");
             if (supplements != null) prefs.edit().putString("supplements", supplements.toString()).apply();
             ForgeWidgetProvider.updateAll(getContext());

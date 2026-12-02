@@ -173,7 +173,8 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
         v.setTextViewText(R.id.widgetStepsBig,String.format(Locale.getDefault(),"%,d",stepCount));
         v.setTextViewText(R.id.widgetSteps,"Meta 8.000 · "+Math.min(100,Math.round(stepCount*100f/8000))+"%");
 
-        LinearLayoutPlaceholder.addSupplements(c,v,p,compact);
+        v.setTextViewText(R.id.widgetTrainingProgress, p.getInt("trainingDone",0)+" / "+Math.max(1,p.getInt("trainingGoal",3))+" días");
+        LinearLayoutPlaceholder.addSupplements(c,v,p,true);
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if(launch!=null){PendingIntent pi=PendingIntent.getActivity(c,101,launch,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);v.setOnClickPendingIntent(R.id.widgetHeader,pi);}
         for(int ml:new int[]{250,500}){Intent a=new Intent(c,ForgeWidgetProvider.class);a.setAction(ACTION_WATER);a.putExtra(EXTRA_ML,ml);PendingIntent pi=PendingIntent.getBroadcast(c,ml,a,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);v.setOnClickPendingIntent(ml==250?R.id.widgetAdd250:R.id.widgetAdd500,pi);}
@@ -194,7 +195,7 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
                 active++; if(shown>=3)continue; shown++;
                 String sid=item.optString("id",""); boolean done=taken.contains(sid);
                 boolean creatine=(item.optString("name","")+" "+item.optString("category","")).toLowerCase(Locale.ROOT).contains("creatina");
-                int rowLayout=creatine?(compact?R.layout.forge_widget_creatine_row_compact:R.layout.forge_widget_creatine_row):(compact?R.layout.forge_widget_supplement_row_compact:R.layout.forge_widget_supplement_row);
+                int rowLayout=R.layout.forge_widget_supplement_row_compact;
                 RemoteViews row=new RemoteViews(c.getPackageName(),rowLayout);
                 row.setImageViewBitmap(R.id.widgetSupplementWeekRing,weeklySupplementRing(item,160));
                 row.setTextViewText(R.id.widgetSupplementName,item.optString("name","Suplemento"));
