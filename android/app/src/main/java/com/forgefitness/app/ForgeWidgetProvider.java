@@ -162,7 +162,7 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
         int minWidth=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,280);
         int minHeight=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,285);
         // Compact mode keeps every metric, supplement row and quick action visible at smaller sizes.
-        boolean compact=(minWidth<310 || minHeight<330);
+        boolean compact=(minWidth<360 || minHeight<330);
         int layout=compact?R.layout.forge_widget_compact:R.layout.forge_widget;
         RemoteViews v=new RemoteViews(c.getPackageName(),layout);
         int calPct=Math.min(100,Math.round(kcal*100f/goal)), waterPct=Math.min(100,Math.round(water*100f/waterGoal));
@@ -174,7 +174,7 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
         v.setTextViewText(R.id.widgetSteps,"Meta 8.000 · "+Math.min(100,Math.round(stepCount*100f/8000))+"%");
 
         v.setTextViewText(R.id.widgetTrainingProgress, p.getInt("trainingDone",0)+" / "+Math.max(1,p.getInt("trainingGoal",3))+" días");
-        LinearLayoutPlaceholder.addSupplements(c,v,p,true);
+        LinearLayoutPlaceholder.addSupplements(c,v,p,compact);
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if(launch!=null){PendingIntent pi=PendingIntent.getActivity(c,101,launch,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);v.setOnClickPendingIntent(R.id.widgetHeader,pi);}
         for(int ml:new int[]{250,500}){Intent a=new Intent(c,ForgeWidgetProvider.class);a.setAction(ACTION_WATER);a.putExtra(EXTRA_ML,ml);PendingIntent pi=PendingIntent.getBroadcast(c,ml,a,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);v.setOnClickPendingIntent(ml==250?R.id.widgetAdd250:R.id.widgetAdd500,pi);}
@@ -192,7 +192,7 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
             int active=0,shown=0;
             for(int i=0;i<list.length();i++){
                 JSONObject item=list.optJSONObject(i); if(item==null||!"Activo".equalsIgnoreCase(item.optString("status","Activo")))continue;
-                active++; if(shown>=3)continue; shown++;
+                active++; if(shown>=(compact?2:3))continue; shown++;
                 String sid=item.optString("id",""); boolean done=taken.contains(sid);
                 boolean creatine=(item.optString("name","")+" "+item.optString("category","")).toLowerCase(Locale.ROOT).contains("creatina");
                 int rowLayout=R.layout.forge_widget_supplement_row_compact;
