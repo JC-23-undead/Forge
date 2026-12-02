@@ -1,8 +1,0 @@
-{
-  "appId": "com.forgefitness.app",
-  "appName": "FORGE",
-  "webDir": "dist",
-  "server": {
-    "androidScheme": "https"
-  }
-}
