@@ -334,6 +334,31 @@ Si no puedes identificar el alimento, indícalo y usa confianza baja.`;
 });
 
 
+
+app.post("/api/analyze-food-text", async (req, res) => {
+  try {
+    const body = safeObject(req.body);
+    const description = safeString(body.description, 5000).trim();
+    if (!description) return res.status(400).json({ error: "Describe los alimentos y cantidades que consumiste." });
+    const system = `Eres un asistente de nutrición que estima alimentos consumidos en Ecuador. Analiza la descripción y devuelve SOLO JSON válido con: foodName (string), calories (number), protein (number), carbs (number), fat (number), confidence (number entre 0 y 1), items (array con name, grams, calories, protein, carbs, fat), notes (string). Reglas: interpreta cantidades explícitas en g, kg, ml, cucharadas y unidades; convierte unidades usando pesos habituales y declara el supuesto. Para cantidades ausentes, estima una porción habitual y marca la incertidumbre. Distingue pan blanco, integral, de molde, etc. No asignes valores universales: los macros dependen del tipo y peso. Usa composición nutricional razonable por 100 g, suma los nutrientes de cada ingrediente y evita inventar precisión decimal. Si el alimento es ambiguo, explica qué falta para precisar. Nunca presentes una estimación como medición exacta.`;
+    const data = await callGemini({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: "user", parts: [{ text: `Calcula la comida descrita. País: ${safeString(body.country,80)||"Ecuador"}. Descripción: ${description}` }] }],
+      generationConfig: { maxOutputTokens: 1800, responseMimeType: "application/json" }
+    });
+    const output = data?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+    const result = extractJson(output);
+    const items = Array.isArray(result.items) ? result.items.slice(0,30).map(item => ({
+      name: safeString(item?.name,120), grams: Math.max(0,Number(item?.grams)||0), calories: Math.max(0,Number(item?.calories)||0),
+      protein: Math.max(0,Number(item?.protein)||0), carbs: Math.max(0,Number(item?.carbs)||0), fat: Math.max(0,Number(item?.fat)||0)
+    })) : [];
+    return res.json({ foodName:safeString(result.foodName,180), calories:Math.max(0,Number(result.calories)||0), protein:Math.max(0,Number(result.protein)||0), carbs:Math.max(0,Number(result.carbs)||0), fat:Math.max(0,Number(result.fat)||0), confidence:Math.min(1,Math.max(0,Number(result.confidence)||0)), items, notes:safeString(result.notes,1200)||"Estimación orientativa; verifica pesos, marca y preparación." });
+  } catch (error) {
+    console.error("Error /api/analyze-food-text:", error);
+    return res.status(error.status || 500).json({ error: error.message || "No se pudo analizar el texto de la comida." });
+  }
+});
+
 app.post("/api/analyze-supplement", async (req, res) => {
   try {
     const body = safeObject(req.body);
