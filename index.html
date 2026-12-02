@@ -1272,7 +1272,6 @@ input,select,textarea{background:#07101e;border-color:#2a4562;color:#eaf7ff;bord
   <div class="training-summary"><span class="pill" id="routineTag">EMPUJE</span><span class="pill">SERIES ADAPTADAS</span><span class="pill">REPETICIONES SEGÚN EJERCICIO</span><span class="pill" id="sessionVolumeLabel">VOLUMEN SEGÚN TU TIEMPO</span><div class="tiny" id="sessionEstimate">La sesión se ajusta al tiempo disponible.</div></div>
  </div>
  </div>
-</div>
 <div class="training-layout">
   <div class="training-section">
   <div class="row wrap" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">Tu sesión</h2><p class="section-note">Marca cada serie al terminar. Registra el peso cuando quieras comparar tu progreso.</p></div><span class="pill" id="trainingProgress">0 SERIES</span></div>
@@ -1281,6 +1280,7 @@ input,select,textarea{background:#07101e;border-color:#2a4562;color:#eaf7ff;bord
  </div>
  <div class="notice"><b>Cómo progresar:</b> termina cada serie con buena técnica y sin forzar repeticiones. Cuando completes el rango indicado en todas las series, aumenta un poco el peso. Respeta los descansos y detente si aparece dolor.</div>
  
+</div>
 </div>
 </section>
 
@@ -2073,13 +2073,16 @@ window.shareLevelBadge=async function(){const lv=typeof levelInfo==='function'?l
 </script>
 
 
-<style id="forge-6921-training-merge">
-#training .training-hero{padding-bottom:14px!important}
+<style id="forge-6922-training-single-card">
+#training .training-hero{padding-bottom:16px!important}
 #training .training-session-inline{margin-top:14px;padding-top:13px;border-top:1px solid #34445d}
 #training .training-session-inline .training-intro{margin:0;padding:0;background:transparent;border:0;box-shadow:none}
 #training .training-session-inline .training-intro h2{font-size:clamp(21px,5vw,27px);margin:4px 0}
 #training .training-session-inline .training-summary{margin-top:8px;gap:6px}
-#training .training-layout>.training-intro{display:none!important}
+#training .training-layout{display:block!important;margin-top:14px;padding-top:14px;border-top:1px solid #34445d}
+#training .training-layout .training-section{min-width:0;padding:0;border:0;border-radius:0;background:transparent}
+#training .training-layout .training-section>.row:first-child{margin-bottom:10px}
+#training .training-layout .notice{margin-top:12px}
 </style>
 
 </body></html>
