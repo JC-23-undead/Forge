@@ -1,5 +1,17 @@
 apply plugin: 'com.android.application'
 
+    def keystorePropertiesFile = rootProject.file("keystore.properties")
+    def keystoreProperties = new Properties()
+    def releaseSigningConfigured = false
+    if (keystorePropertiesFile.exists()) {
+        keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+        def configuredStore = keystoreProperties['storeFile']
+        def configuredKeystore = configuredStore ? file(configuredStore) : null
+        releaseSigningConfigured = configuredKeystore != null && configuredKeystore.exists() &&
+                keystoreProperties['storePassword'] && keystoreProperties['keyPassword'] &&
+                keystoreProperties['keyAlias']
+    }
+
 android {
     namespace "com.forgefitness.app"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +19,8 @@ android {
         applicationId "com.forgefitness.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 30
-        versionName "6.9.18"
+        versionCode 31
+        versionName "6.9.19"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -18,10 +30,7 @@ android {
     }
     signingConfigs {
         release {
-            def keystorePropertiesFile = rootProject.file("keystore.properties")
-            if (keystorePropertiesFile.exists()) {
-                def keystoreProperties = new Properties()
-                keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+            if (releaseSigningConfigured) {
                 storeFile file(keystoreProperties['storeFile'])
                 storePassword keystoreProperties['storePassword']
                 keyAlias keystoreProperties['keyAlias']
@@ -31,7 +40,8 @@ android {
     }
     buildTypes {
         release {
-            signingConfig rootProject.file("keystore.properties").exists() ? signingConfigs.release : signingConfigs.debug
+            // Never silently sign a release with the debug certificate.
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -65,4 +75,13 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+// Prevent a release APK from being produced unless the original signing key is configured.
+tasks.matching { it.name == "validateSigningRelease" }.configureEach {
+    doFirst {
+        if (!releaseSigningConfigured) {
+            throw new GradleException("Falta la firma original. Configura android/keystore.properties con el keystore original de FORGE; no se generará un APK release con firma debug.")
+        }
+    }
 }
