@@ -69,19 +69,37 @@ public class ForgeStepService extends Service implements SensorEventListener {
 
     @Override public void onSensorChanged(SensorEvent event) {
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-        android.content.SharedPreferences.Editor edit = prefs.edit();
         String savedDate = prefs.getString("date", "");
+        android.content.SharedPreferences.Editor edit = prefs.edit();
         int count = prefs.getInt("count", 0);
-        if (!today.equals(savedDate)) {
+        boolean newDay = !today.equals(savedDate);
+
+        // Reset the daily baseline atomically. Do not reuse yesterday's sensor
+        // baseline or segment count when the first event of a new day arrives.
+        if (newDay) {
             count = 0;
             edit.putString("date", today).putInt("count", 0);
-            if (event.sensor.getType() == Sensor.TYPE_STEP_COUNTER) edit.putFloat("baseline", event.values[0]).putFloat("lastTotal", event.values[0]).putInt("segmentBaseCount", 0);
+            if (event.sensor.getType() == Sensor.TYPE_STEP_COUNTER) {
+                float total = event.values[0];
+                edit.putFloat("baseline", total)
+                    .putFloat("lastTotal", total)
+                    .putInt("segmentBaseCount", 0)
+                    .apply();
+                ForgeWidgetProvider.updateAll(this);
+                updateNotification(0);
+                return;
+            }
         }
+
         if (event.sensor.getType() == Sensor.TYPE_STEP_COUNTER) {
             float total = event.values[0];
             float last = prefs.getFloat("lastTotal", total);
             float baseline = prefs.getFloat("baseline", total);
-            if (total < last) { baseline = total; edit.putFloat("baseline", baseline).putInt("segmentBaseCount", count); }
+            if (total < last) {
+                // The device rebooted and the cumulative hardware counter restarted.
+                baseline = total;
+                edit.putFloat("baseline", baseline).putInt("segmentBaseCount", count);
+            }
             int segmentBase = prefs.getInt("segmentBaseCount", 0);
             count = Math.max(count, segmentBase + Math.max(0, Math.round(total - baseline)));
             edit.putFloat("lastTotal", total).putInt("count", count);
@@ -89,6 +107,7 @@ public class ForgeStepService extends Service implements SensorEventListener {
             count += Math.max(1, Math.round(event.values[0]));
             edit.putInt("count", count);
         }
+
         edit.putString("date", today).apply();
         ForgeWidgetProvider.updateAll(this);
         updateNotification(count);

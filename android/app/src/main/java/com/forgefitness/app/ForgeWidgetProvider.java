@@ -172,6 +172,9 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
         v.setTextViewText(R.id.widgetWater,String.format(Locale.getDefault(),"%,d / %,d ml",water,waterGoal));
         v.setTextViewText(R.id.widgetStepsBig,String.format(Locale.getDefault(),"%,d",stepCount));
         v.setTextViewText(R.id.widgetSteps,"Meta 8.000 · "+Math.min(100,Math.round(stepCount*100f/8000))+"%");
+        int forgeLevel=Math.max(1,p.getInt("level",1));
+        String rankSigil=p.getString("rankSigil","✧");
+        v.setTextViewText(R.id.widgetRankBadge,rankSigil+" NIV "+forgeLevel);
 
         v.setTextViewText(R.id.widgetTrainingProgress, p.getInt("trainingDone",0)+" / "+Math.max(1,p.getInt("trainingGoal",3))+" días");
         LinearLayoutPlaceholder.addSupplements(c,v,p,compact);

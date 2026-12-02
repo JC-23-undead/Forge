@@ -1264,15 +1264,17 @@ input,select,textarea{background:#07101e;border-color:#2a4562;color:#eaf7ff;bord
  </section>
  <div class="training-ai-summary" id="trainingAiSummary">Tu rutina se adapta a tu objetivo, equipo y recuperación.</div>
  <button class="btn secondary small" type="button" onclick="showTrainingTest(selectedTrainingProfile())">Ajustar equipo y objetivos</button>
-</div>
-<div class="training-layout">
- <div class="training-intro">
+ <div class="training-session-inline">
+<div class="training-intro">
   <div class="eyebrow" id="trainingDayLabel">DÍA 1 · LUNES</div>
   <h2 id="routineTitle">Pecho y tríceps</h2>
   <div class="tiny" id="trainingFocus">Pecho completo, tríceps y control técnico.</div>
   <div class="training-summary"><span class="pill" id="routineTag">EMPUJE</span><span class="pill">SERIES ADAPTADAS</span><span class="pill">REPETICIONES SEGÚN EJERCICIO</span><span class="pill" id="sessionVolumeLabel">VOLUMEN SEGÚN TU TIEMPO</span><div class="tiny" id="sessionEstimate">La sesión se ajusta al tiempo disponible.</div></div>
  </div>
- <div class="training-section">
+ </div>
+</div>
+<div class="training-layout">
+  <div class="training-section">
   <div class="row wrap" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">Tu sesión</h2><p class="section-note">Marca cada serie al terminar. Registra el peso cuando quieras comparar tu progreso.</p></div><span class="pill" id="trainingProgress">0 SERIES</span></div>
   <div id="exerciseList"></div>
   <div class="row wrap" style="margin-top:16px"><button class="btn secondary" onclick="resetWorkout()">Reiniciar día</button><button class="btn" onclick="finishWorkout()">Finalizar · +50 XP</button></div>
@@ -1959,7 +1961,7 @@ const ranks=[
 ];
 function rankFor(level){return ranks[Math.min(ranks.length-1,Math.floor((Math.max(1,level)-1)/5))]}
 function emblem(rank,size=64){let c=rank.color;return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><defs><linearGradient id="v7g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="#20203d"/></linearGradient></defs><path d="M50 4 88 25 88 74 50 96 12 74 12 25Z" fill="#0d1728" stroke="${c}" stroke-width="2.5"/><path d="M50 12 81 30 81 69 50 88 19 69 19 30Z" fill="url(#v7g)" opacity=".34" stroke="${c}" stroke-width="1.5"/><path d="M50 20 73 50 50 80 27 50Z" fill="none" stroke="${c}" stroke-width="2"/><path d="M50 31 63 50 50 69 37 50Z" fill="#0b1422" stroke="#e9f8ff" stroke-opacity=".8"/><text x="50" y="57" text-anchor="middle" font-size="22" font-weight="900" fill="#f5fbff">${rank.sigil}</text><circle cx="50" cy="7" r="2" fill="#fff"/><circle cx="50" cy="93" r="2" fill="${c}"/></svg>`}
-function updateRank(){const lv=typeof window.levelInfo==='function'?window.levelInfo():{level:1,xp:0,next:250,pct:0};const idx=Math.min(ranks.length-1,Math.floor((Math.max(0,lv.xp)||0)/1250)),r=ranks[idx],within=(Math.max(0,lv.xp)||0)%1250,pct=idx===ranks.length-1?100:within/1250*100,remaining=1250-within;if($('rankName'))$('rankName').textContent=`RANGO · ${r.name.toUpperCase()}`;if($('rankTitle'))$('rankTitle').textContent=`${r.name} · ${r.sub}`;if($('levelNow'))$('levelNow').textContent=r.name;if($('rankXP'))$('rankXP').textContent=`${lv.xp} XP`;if($('rankNext'))$('rankNext').textContent=idx===ranks.length-1?'RANGO MÁXIMO':`${remaining} XP para ${ranks[idx+1].name}`;if($('rankProgress'))$('rankProgress').style.width=pct+'%';if($('xpTop'))$('xpTop').textContent=`${lv.xp} XP`;if($('rankBig')){$('rankBig').innerHTML=emblem(r,64);$('rankBig').setAttribute('aria-label',r.name)}if($('profileBadgeArt'))$('profileBadgeArt').innerHTML=emblem(r,86);if($('profileBadgeTitle'))$('profileBadgeTitle').textContent=`${r.name} · ${r.sub}`;if($('xpBar'))$('xpBar').style.width=pct+'%';}
+function updateRank(){const lv=typeof window.levelInfo==='function'?window.levelInfo():{level:1,xp:0,next:250,pct:0};const idx=Math.min(ranks.length-1,Math.floor((Math.max(0,lv.xp)||0)/1250)),r=ranks[idx],within=(Math.max(0,lv.xp)||0)%1250,pct=idx===ranks.length-1?100:within/1250*100,remaining=1250-within;if($('rankName'))$('rankName').textContent=`RANGO · ${r.name.toUpperCase()}`;if($('rankTitle'))$('rankTitle').textContent=`${r.name} · ${r.sub}`;if($('levelNow'))$('levelNow').textContent=r.name;if($('rankXP'))$('rankXP').textContent=`${lv.xp} XP`;if($('rankNext'))$('rankNext').textContent=idx===ranks.length-1?'RANGO MÁXIMO':`${remaining} XP para ${ranks[idx+1].name}`;if($('rankProgress'))$('rankProgress').style.width=pct+'%';if($('xpTop'))$('xpTop').textContent=`${lv.xp} XP`;if($('rankBig')){$('rankBig').innerHTML=emblem(r,64);$('rankBig').setAttribute('aria-label',r.name)}if($('profileBadgeArt'))$('profileBadgeArt').innerHTML=emblem(r,86);if($('profileBadgeTitle'))$('profileBadgeTitle').textContent=`${r.name} · ${r.sub}`;if($('xpBar'))$('xpBar').style.width=pct+'%';try{if(Capacitor?.isNativePlatform?.()&&ForgeActivity?.setWidgetRank)ForgeActivity.setWidgetRank({level:Math.max(1,Number(lv.level)||Math.floor((Math.max(0,lv.xp)||0)/250)+1),rankName:r.name,rankSigil:r.sigil})}catch(e){console.debug('FORGE widget rank sync',e)}}
 const baseRender=window.render;if(typeof baseRender==='function')window.render=function(){baseRender();updateRank()};
 function bodySVG(gender,goal){const female=gender==='female';let base=female?'M43 13 C37 13 34 19 34 25 L28 37 Q26 43 31 48 L36 46 L37 58 Q34 66 36 75 L38 105 L45 105 L49 76 L52 76 L56 105 L63 105 L65 75 Q67 65 64 58 L65 46 L70 48 Q75 43 72 37 L66 25 Q64 18 57 13Z':'M42 13 Q50 8 58 13 L69 19 L79 33 Q81 39 75 43 L68 40 L66 57 Q70 66 68 75 L65 105 L57 105 L51 76 L49 76 L43 105 L35 105 L32 75 Q30 65 34 57 L32 40 L25 43 Q19 39 21 33 L31 19Z';
 let start=base,target=base;
@@ -2069,5 +2071,15 @@ window.shareLevelBadge=async function(){const lv=typeof levelInfo==='function'?l
  document.addEventListener('DOMContentLoaded',updateWeek);setTimeout(updateWeek,250);setTimeout(updateWeek,1200);
 })();
 </script>
+
+
+<style id="forge-6921-training-merge">
+#training .training-hero{padding-bottom:14px!important}
+#training .training-session-inline{margin-top:14px;padding-top:13px;border-top:1px solid #34445d}
+#training .training-session-inline .training-intro{margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+#training .training-session-inline .training-intro h2{font-size:clamp(21px,5vw,27px);margin:4px 0}
+#training .training-session-inline .training-summary{margin-top:8px;gap:6px}
+#training .training-layout>.training-intro{display:none!important}
+</style>
 
 </body></html>

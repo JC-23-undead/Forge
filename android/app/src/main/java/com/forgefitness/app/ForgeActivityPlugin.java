@@ -95,6 +95,25 @@ public class ForgeActivityPlugin extends Plugin {
 
 
     @PluginMethod
+    public void setWidgetRank(PluginCall call) {
+        try {
+            android.content.SharedPreferences prefs = getContext().getSharedPreferences("forge_widget", 0);
+            int level = Math.max(1, call.getInt("level", 1));
+            String rankName = call.getString("rankName", "Chispa");
+            String rankSigil = call.getString("rankSigil", "✧");
+            prefs.edit().putInt("level", level)
+                    .putString("rankName", rankName)
+                    .putString("rankSigil", rankSigil).apply();
+            ForgeWidgetProvider.updateAll(getContext());
+            com.getcapacitor.JSObject result = new com.getcapacitor.JSObject();
+            result.put("updated", true);
+            call.resolve(result);
+        } catch (Exception e) {
+            call.reject("No se pudo actualizar el rango del widget: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
     public void syncWidgetData(PluginCall call) {
         try {
             android.content.SharedPreferences prefs = getContext().getSharedPreferences("forge_widget", 0);
