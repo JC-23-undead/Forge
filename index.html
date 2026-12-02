@@ -1256,10 +1256,12 @@ input,select,textarea{background:#07101e;border-color:#2a4562;color:#eaf7ff;bord
 <div class="training-hero card" style="margin-bottom:14px">
  <div class="training-hero-top"><div><div class="eyebrow" id="trainingFrequencyLabel">PLAN PERSONALIZADO</div><h2 id="trainingSplitTitle">Tu semana de entrenamiento</h2><div class="tiny" id="trainingSplitDescription">Sesiones organizadas para progresar y recuperarte.</div></div><span class="pill" id="trainingTimeLabel">45 MIN</span></div>
  <div class="training-week" id="trainingDays" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:7px;margin-top:16px"></div>
- <div class="card" id="forgeWeeklyActivity" style="margin-top:12px;padding:12px;background:var(--card2,rgba(255,255,255,.025));border:1px solid var(--line,rgba(255,255,255,.09));box-shadow:none">
-  <div class="row" style="justify-content:space-between;align-items:center"><div><div class="eyebrow">ACTIVIDAD ESTA SEMANA</div><b id="forgeWeekCount">0 sesiones</b></div><span class="tiny" id="forgeWeekHint">Tu progreso semanal</span></div>
-  <div id="forgeWeekDays" class="row" style="gap:5px;margin-top:10px;justify-content:space-between"></div>
- </div>
+ <section id="forgeWeeklyActivity" class="forge-week-card" aria-label="Progreso semanal de entrenamiento">
+  <div class="forge-week-top"><div><div class="eyebrow">PROGRESO SEMANAL</div><div class="forge-week-title">Tu constancia</div><div class="tiny">Objetivo: 3 sesiones por semana</div></div><div class="forge-week-total"><strong id="forgeWeekCount">0/3</strong><span>sesiones</span></div></div>
+  <div class="forge-week-track"><i id="forgeWeekProgress" style="width:0%"></i></div>
+  <div id="forgeWeekDays" class="forge-week-days"></div>
+  <div class="forge-week-foot"><span id="forgeWeekHint" aria-live="polite">Registra tu primera sesión para empezar.</span><span class="forge-week-live">● EN SEGUIMIENTO</span></div>
+ </section>
  <div class="training-ai-summary" id="trainingAiSummary">Tu rutina se adapta a tu objetivo, equipo y recuperación.</div>
  <button class="btn secondary small" type="button" onclick="showTrainingTest(selectedTrainingProfile())">Ajustar equipo y objetivos</button>
 </div>
@@ -1324,6 +1326,7 @@ const Capacitor = window.Capacitor || { isNativePlatform:()=>false, Plugins:{} }
 const ForgePluginRegistry = Capacitor.Plugins || {};
 const LocalNotifications = ForgePluginRegistry.LocalNotifications || { addListener:()=>Promise.resolve({remove:()=>{}}) };
 const ForgeActivity = ForgePluginRegistry.ForgeActivity || {};
+const ForgeSpeech = ForgePluginRegistry.ForgeSpeech || {};
 // UUIDs confirmados para el reloj del usuario (servicio BE400001 / notificación BE400003).
 const FORGE_BLE_UUID = {
  batteryService:'0000180f-0000-1000-8000-00805f9b34fb', batteryLevel:'00002a19-0000-1000-8000-00805f9b34fb',
@@ -1657,10 +1660,11 @@ function loadHint(e){if(e[0].toLowerCase().includes('polea'))return 'Registra el
 function renderExercises(){
  if(!$('exerciseList'))return;const plan=trainingPlan[activeTrainingDay];if(!plan){$('exerciseList').innerHTML='';return}
  $('routineTitle').textContent=plan.name;$('routineTag').textContent=plan.tag;$('trainingDayLabel').textContent=`SESIÓN ${activeTrainingDay+1} · ${plan.tag}`;$('trainingFocus').textContent=plan.focus;
+ plan.items.forEach(e=>{e[2]=Math.min(5,Math.max(1,Math.round(Number(e[2])||3)));});
  const sessionSets=plan.items.reduce((n,e)=>n+e[2],0);if($('sessionVolumeLabel'))$('sessionVolumeLabel').textContent=`${plan.items.length} EJERCICIOS · ${sessionSets} SERIES`;
  document.querySelectorAll('[data-training-day]').forEach(b=>{let active=Number(b.dataset.trainingDay)===activeTrainingDay;b.classList.toggle('secondary',!active);b.style.borderColor=active?'var(--purple)':'';b.style.background=active?'linear-gradient(135deg,var(--purple2),#49368d)':''});
  let completed=0,total=0;
- $('exerciseList').innerHTML=plan.items.map((e,i)=>{let key=trainingKey(i),d=state.exerciseDetails[key]||{},done=state.exerciseDone[key]||[];completed+=done.length;total+=e[2];return `<article class="exercise"><div class="row" style="align-items:flex-start"><div class="details"><b>${i+1}. ${escapeHTML(e[0])}</b><div class="exercise-meta-line">${escapeHTML(e[1])} · ${e[2]} series · ${e[3]}–${e[4]} reps</div></div><span class="pill">${done.length}/${e[2]}</span></div>${exerciseVisual(e)}<div class="exercise-controls">${Array.from({length:e[2]},(_,set)=>`<button class="btn small set-button ${done.includes(set)?'':'secondary'}" onclick="toggleSet(${i},${set})">${done.includes(set)?'✓':'○'} Serie ${set+1}</button>`).join('')}</div><div class="row wrap" style="gap:6px;margin:8px 0 2px;align-items:center"><span class="tiny">DESCANSO</span><button class="btn small secondary" type="button" onclick="startRestTimer('60 s')">1 min</button><button class="btn small secondary" type="button" onclick="startRestTimer('120 s')">2 min</button></div><details class="exercise-extra"><summary>Ver técnica y registrar peso</summary><div class="formgrid"><div class="field"><label>${loadLabel(e)}</label><input type="number" min="0" step=".5" placeholder="${loadPlaceholder(e)}" value="${d.weight??''}" onchange="updateExerciseDetail(${i},'weight',this.value)"><small class="tiny">${loadHint(e)}</small></div><div class="field"><label>Repeticiones logradas</label><input type="number" min="1" max="100" placeholder="${e[3]}–${e[4]}" value="${d.reps??''}" onchange="updateExerciseDetail(${i},'reps',this.value)"></div></div></details></article>`}).join('');
+ $('exerciseList').innerHTML=plan.items.map((e,i)=>{let key=trainingKey(i),d=state.exerciseDetails[key]||{},done=state.exerciseDone[key]||[];completed+=done.length;total+=e[2];return `<article class="exercise"><div class="row" style="align-items:flex-start"><div class="details"><b>${i+1}. ${escapeHTML(e[0])}</b><div class="exercise-meta-line">${escapeHTML(e[1])} · ${e[2]} series · ${e[3]}–${e[4]} reps</div></div><span class="pill">${done.length}/${e[2]}</span></div>${exerciseVisual(e)}<div class="set-tracker"><div class="set-tracker-head"><span>SERIES</span><small>${done.length}/${e[2]} COMPLETADAS</small></div><div class="exercise-controls">${Array.from({length:e[2]},(_,set)=>`<button type="button" aria-label="${done.includes(set)?'Desmarcar':'Completar'} serie ${set+1}" class="set-chip ${done.includes(set)?'is-done':''}" onclick="toggleSet(${i},${set})"><span>${done.includes(set)?'✓':set+1}</span></button>`).join('')}</div></div><div class="row wrap" style="gap:6px;margin:8px 0 2px;align-items:center"><span class="tiny">DESCANSO</span><button class="btn small secondary" type="button" onclick="startRestTimer('60 s')">1 min</button><button class="btn small secondary" type="button" onclick="startRestTimer('120 s')">2 min</button></div><details class="exercise-extra"><summary>Ver técnica y registrar peso</summary><div class="formgrid"><div class="field"><label>${loadLabel(e)}</label><input type="number" min="0" step=".5" placeholder="${loadPlaceholder(e)}" value="${d.weight??''}" onchange="updateExerciseDetail(${i},'weight',this.value)"><small class="tiny">${loadHint(e)}</small></div><div class="field"><label>Repeticiones logradas</label><input type="number" min="1" max="100" placeholder="${e[3]}–${e[4]}" value="${d.reps??''}" onchange="updateExerciseDetail(${i},'reps',this.value)"></div></div></details></article>`}).join('');
  $('trainingProgress').textContent=`${completed}/${total} SERIES`;
 }
 function updateExerciseDetail(i,key,value){let k=trainingKey(i);state.exerciseDetails[k]=state.exerciseDetails[k]||{};state.exerciseDetails[k][key]=value===''?'':Number(value);localStorage.setItem('forgeV4',JSON.stringify(state))}
@@ -1683,7 +1687,7 @@ function finishWorkout(){
  items.forEach((_,i)=>delete state.exerciseDone[trainingKey(i)]);
  if(complete){award('workout_'+person.id,50);state.missions[today()+':workout']=true;toast('Sesión completada · +50 XP');showForgeSystemNotice('MISIÓN COMPLETADA','Has terminado tu sesión de entrenamiento. El progreso se ha guardado en tu registro.','+50 XP','RECOMPENSA DESBLOQUEADA')}
  else {award('partial_workout_'+person.id,10);toast(`Sesión parcial guardada · ${sets}/${total} series · +10 XP`);showForgeSystemNotice('SESIÓN REGISTRADA',`Has guardado ${sets} de ${total} series. Puedes continuar progresando en tu próxima sesión.`,'+10 XP','PROGRESO REGISTRADO')}
- persist();
+ persist();window.FORGE_updateWeek?.();
 };
 
 const FORGE_HERO_MESSAGES=[
@@ -1997,43 +2001,75 @@ window.shareLevelBadge=async function(){const lv=typeof levelInfo==='function'?l
 #forgeWeekDays .forge-weekday.done{border-color:rgba(66,214,197,.45);color:#8ce9dc}
 #forgeWeekDays .forge-weekday.done b{background:rgba(66,214,197,.2);color:#8ce9dc}
 #forgeWeekDays .forge-weekday.today{outline:1px solid var(--purple,#a78bfa);outline-offset:1px}
+
+/* FORGE 6.9.17 · compact training controls and weekly progress */
+.forge-week-card{margin-top:14px;padding:16px;border:1px solid #35465d;border-radius:18px;background:linear-gradient(145deg,#172538 0%,#151b2a 58%,#201d36 100%);box-shadow:0 10px 26px #0003}
+.forge-week-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.forge-week-title{font:800 18px/1.2 Manrope,'DM Sans',sans-serif;color:#f2f6ff;margin:4px 0}
+.forge-week-total{display:flex;align-items:baseline;gap:4px;padding:8px 11px;border:1px solid #665a8d;border-radius:12px;background:#292440;color:#dcd3ff;white-space:nowrap}
+.forge-week-total strong{font:850 24px/1 Manrope,sans-serif}.forge-week-total span{font-size:10px;color:#b9b4ce}
+.forge-week-track{height:6px;margin:13px 0 12px;border-radius:20px;background:#30394b;overflow:hidden}.forge-week-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#42d6c5,#a78bfa);transition:width .25s ease}
+.forge-week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.forge-week-day{min-width:0;padding:8px 2px 7px;text-align:center;border:1px solid #344257;border-radius:12px;background:#111a28;color:#95a5ba}
+.forge-week-day>span{display:block;font-size:9px;font-weight:800;letter-spacing:.5px}.forge-week-day>b{display:grid;place-items:center;width:27px;height:27px;margin:6px auto 4px;border-radius:50%;background:#263247;color:#dbe5f2;font-size:12px}
+.forge-week-day>small{display:block;min-height:10px;font-size:7px;font-weight:800;letter-spacing:.25px;color:#71849b}
+.forge-week-day.done{border-color:#347b79;background:#122b31;color:#9be8dc}.forge-week-day.done>b{background:#42d6c5;color:#09201f}
+.forge-week-day.today{border-color:#8873d2;box-shadow:inset 0 0 0 1px #8873d244}.forge-week-day.today>span{color:#d5c9ff}
+.forge-week-day.in-progress{border-color:#5a80a5;background:#14263a}.forge-week-day.in-progress>b{background:#294b69;color:#c9edff}
+.forge-week-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}.forge-week-foot #forgeWeekHint{font-size:10px;color:#aab8cb}.forge-week-live{font-size:8px;font-weight:900;letter-spacing:.7px;color:#64d7c7;white-space:nowrap}
+#exerciseList .exercise{padding:13px!important;border-radius:16px!important}
+#exerciseList .set-tracker{margin-top:11px;padding:10px 11px;border:1px solid #2d4056;border-radius:13px;background:#101a28}
+#exerciseList .set-tracker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#exerciseList .set-tracker-head span{font-size:9px;font-weight:900;letter-spacing:1px;color:#aebbd0}
+#exerciseList .set-tracker-head small{font-size:9px;font-weight:800;color:#69d9cb}
+#exerciseList .exercise-controls{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px!important;margin:0!important}
+#exerciseList .set-chip{display:grid;place-items:center;width:100%;min-width:0;min-height:35px;padding:0!important;border:1px solid #3a4d66!important;border-radius:10px!important;background:#1a2738!important;color:#cbd7e7!important;font-size:12px!important;font-weight:850!important;box-shadow:none!important;transition:background .15s,border-color .15s,transform .15s}
+#exerciseList .set-chip:active{transform:scale(.96)}
+#exerciseList .set-chip.is-done{border-color:#3d9a91!important;background:linear-gradient(135deg,#1c6a68,#28517a)!important;color:#eafffc!important;box-shadow:inset 0 0 0 1px #73e1d144!important}
+#exerciseList .set-chip span{line-height:1}
+@media(max-width:380px){.forge-week-card{padding:12px}.forge-week-days{gap:4px}.forge-week-day{padding:7px 1px}.forge-week-day>span{font-size:8px}.forge-week-day>b{width:24px;height:24px}.forge-week-day>small{font-size:6px}#exerciseList .set-tracker{padding:8px}#exerciseList .set-chip{min-height:32px}}
 </style>
-<script id="forge-6915-additions">
+<script id="forge-6917-voice-week">
 (()=>{
- const $=id=>document.getElementById(id);
- // Voice dictation fills the current text field; nothing is saved until the user confirms.
- const voice=$('forgeVoiceButton'),field=$('quickMealText'),status=$('forgeVoiceStatus');
+ const $=id=>document.getElementById(id),voice=$('forgeVoiceButton'),field=$('quickMealText'),status=$('forgeVoiceStatus');
  if(voice&&field){
   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Speech){voice.disabled=true;if(status)status.textContent='Dictado no disponible en este navegador.';}
-  else{
-   let rec=null,active=false,base='';
-   voice.addEventListener('click',()=>{
-    if(active){try{rec.stop()}catch(e){}return}
-    try{
-     rec=new Speech();rec.lang='es-EC';rec.interimResults=true;rec.continuous=false;base=field.value.trim();
-     rec.onstart=()=>{active=true;voice.textContent='■ Detener';if(status)status.textContent='Escuchando…';};
-     rec.onresult=e=>{let finalText='',interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+' ';else interim+=t;}const spoken=(finalText+interim).trim();field.value=(base?base+(spoken?' · ':''):'')+spoken;};
-     rec.onerror=e=>{if(status)status.textContent=e.error==='not-allowed'?'Permite el acceso al micrófono.':'No se pudo reconocer la voz.';};
-     rec.onend=()=>{active=false;voice.textContent='🎙 Dictar comida';if(status&&field.value.trim())status.textContent='Revisa o edita el texto antes de registrarlo.';};
-     rec.start();
-    }catch(e){if(status)status.textContent='No se pudo iniciar el dictado.';}
-   });
-  }
+  let busy=false;
+  const appendText=text=>{const clean=String(text||'').trim();if(!clean)return;field.value=(field.value.trim()?field.value.trim()+' · ':'')+clean;field.dispatchEvent(new Event('input',{bubbles:true}));};
+  voice.addEventListener('click',async()=>{
+   if(busy)return;busy=true;voice.disabled=true;voice.textContent='Escuchando…';if(status)status.textContent='Solicitando permiso del micrófono…';
+   try{
+    if(Capacitor.isNativePlatform()&&ForgeSpeech.startListening){
+     const result=await ForgeSpeech.startListening();appendText(result?.text||'');if(status)status.textContent=result?.text?'Revisa o edita el texto antes de registrarlo.':'No se reconoció texto. Inténtalo de nuevo.';
+    }else if(Speech){
+     const rec=new Speech();rec.lang='es-EC';rec.interimResults=false;rec.continuous=false;
+     await new Promise((resolve,reject)=>{rec.onresult=e=>{appendText(Array.from(e.results).map(r=>r[0]?.transcript||'').join(' '));resolve()};rec.onerror=e=>reject(new Error(e.error==='not-allowed'?'Permite el acceso al micrófono desde el navegador.':e.error||'No se pudo reconocer la voz.'));rec.onend=resolve;rec.start()});
+     if(status)status.textContent=field.value.trim()?'Revisa o edita el texto antes de registrarlo.':'No se reconoció texto. Inténtalo de nuevo.';
+    }else throw new Error('El dictado no está disponible en este dispositivo.');
+   }catch(e){if(status)status.textContent=e?.message||'No se pudo iniciar el micrófono.';}
+   finally{busy=false;voice.disabled=false;voice.textContent='🎙 Dictar comida';}
+  });
  }
- // Weekly count is derived from the app's existing workout records; no new data format.
  const dayNames=['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+ function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
  function updateWeek(){
   const wrap=$('forgeWeekDays');if(!wrap||typeof state==='undefined'||!Array.isArray(state.workouts))return;
-  const now=new Date(),start=new Date(now);start.setHours(12,0,0,0);start.setDate(now.getDate()-((now.getDay()+6)%7));
-  const dates=new Set(state.workouts.map(x=>x.date).filter(Boolean));let count=0;
-  wrap.innerHTML=dayNames.map((name,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const done=dates.has(key),today=key===`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;if(done)count++;return `<div class="forge-weekday ${done?'done':''} ${today?'today':''}"><span>${name}</span><b>${done?'✓':d.getDate()}</b></div>`}).join('');
-  const c=$('forgeWeekCount'),h=$('forgeWeekHint');if(c)c.textContent=`${count} ${count===1?'sesión':'sesiones'}`;if(h)h.textContent=count===0?'Aún puedes empezar':count>=4?'¡Muy buena constancia!':'Sigue acumulando progreso';
+  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);start.setDate(start.getDate()-((start.getDay()+6)%7));
+  const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return d});
+  const first=dateKey(weekDates[0]),last=dateKey(weekDates[6]);
+  const sessions=state.workouts.filter(x=>x?.date&&x.date>=first&&x.date<=last);
+  const doneDates=new Set(sessions.map(x=>x.date));
+  const todayKey=dateKey(now);let inProgress=false;
+  try{inProgress=Object.values(state.exerciseDone||{}).some(v=>Array.isArray(v)&&v.length>0)}catch(e){}
+  wrap.innerHTML=weekDates.map((d,i)=>{const key=dateKey(d),done=doneDates.has(key),today=key===todayKey,live=today&&!done&&inProgress;return `<div class="forge-week-day ${done?'done':''} ${today?'today':''} ${live?'in-progress':''}"><span>${dayNames[i]}</span><b>${done?'✓':live?'•':d.getDate()}</b><small>${done?'HECHO':live?'EN CURSO':today?'HOY':' '}</small></div>`}).join('');
+  const count=sessions.length,goal=3,percent=Math.min(100,Math.round(count/goal*100));
+  const c=$('forgeWeekCount'),h=$('forgeWeekHint'),p=$('forgeWeekProgress');if(c)c.textContent=`${count}/${goal}`;if(p)p.style.width=percent+'%';
+  if(h)h.textContent=count>=goal?'Objetivo semanal alcanzado. ¡Buen trabajo!':`${goal-count} ${goal-count===1?'sesión':'sesiones'} más para alcanzar tu objetivo${inProgress?' · sesión actual en curso':''}.`;
  }
- const originalRender=window.render;
- if(typeof originalRender==='function')window.render=function(){const result=originalRender.apply(this,arguments);updateWeek();return result};
- document.addEventListener('DOMContentLoaded',updateWeek);setTimeout(updateWeek,500);
+ const previousRender=window.render;
+ if(typeof previousRender==='function')window.render=function(){const result=previousRender.apply(this,arguments);updateWeek();return result};
  window.FORGE_updateWeek=updateWeek;
+ document.addEventListener('DOMContentLoaded',updateWeek);setTimeout(updateWeek,250);setTimeout(updateWeek,1200);
 })();
 </script>
 
