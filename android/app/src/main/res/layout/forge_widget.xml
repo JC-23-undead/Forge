@@ -9,14 +9,14 @@
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="1dp" android:background="#345C7A" android:text="" />
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="9dp" android:paddingBottom="8dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:background="@drawable/forge_widget_stats_panel">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:background="@drawable/forge_widget_stats_panel">
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-            <ImageView android:id="@+id/widgetCalorieRing" android:layout_width="88dp" android:layout_height="88dp" android:contentDescription="Progreso de calorías" />
+            <ImageView android:id="@+id/widgetCalorieRing" android:layout_width="66dp" android:layout_height="66dp" android:contentDescription="Progreso de calorías" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ENERGÍA" android:textColor="#8DAFC9" android:textSize="9sp" android:textStyle="bold" android:paddingTop="3dp" />
             <TextView android:id="@+id/widgetCalories" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 / 2000 kcal" android:textColor="#F1FAFF" android:textSize="11sp" android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-            <ImageView android:id="@+id/widgetWaterGlass" android:layout_width="54dp" android:layout_height="88dp" android:contentDescription="Vaso de agua" />
+            <ImageView android:id="@+id/widgetWaterGlass" android:layout_width="38dp" android:layout_height="66dp" android:contentDescription="Vaso de agua" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HIDRATACIÓN" android:textColor="#8DAFC9" android:textSize="9sp" android:textStyle="bold" android:paddingTop="3dp" />
             <TextView android:id="@+id/widgetWater" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 / 2000 ml" android:textColor="#6DE7FF" android:textSize="11sp" android:textStyle="bold" />
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="5dp">
@@ -37,7 +37,7 @@
         <TextView android:id="@+id/widgetTrainingProgress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 / 3 días" android:textColor="#70E3D0" android:textSize="12sp" android:textStyle="bold" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="8dp" android:paddingBottom="5dp">
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="SUPPLEMENT PROTOCOL" android:textColor="#D7C8FF" android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.08" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="SUPLEMENTOS" android:textColor="#D7C8FF" android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.08" />
         <TextView android:id="@+id/widgetSuppCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 ACTIVOS" android:textColor="#9AABCB" android:textSize="9sp" />
     </LinearLayout>
     <LinearLayout android:id="@+id/widgetSupplementList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="start|center_vertical" android:clipChildren="true" />

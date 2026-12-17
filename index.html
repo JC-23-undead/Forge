@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="description" content="FORGE: nutrición, entrenamiento y progreso en una experiencia personal y sencilla.">
 <meta name="color-scheme" content="dark">
-<title>FORGE — SYSTEM 6.9.14</title>
+<title>FORGE — SYSTEM 6.9.23</title>
 <style>
 /* Local system typography: fast and available offline. */
 :root{color-scheme:dark;--bg:#10121a;--surface:#181c28;--surface2:#202638;--surface3:#272e42;--line:#30394e;--text:#f4f5fb;--muted:#98a2b8;--purple:#a78bfa;--purple2:#8b5cf6;--cyan:#42d6c5;--orange:#ffb36b;--red:#ff7777;--radius:20px;--shadow:0 16px 42px #0003}
@@ -1207,10 +1207,10 @@ input,select,textarea{background:#07101e;border-color:#2a4562;color:#eaf7ff;bord
 <section id="onboarding" class="page"><div class="eyebrow">CONFIGURACIÓN INICIAL · 1 DE 3</div><h1>Construyamos tu perfil.</h1><p>Cuéntanos lo necesario para adaptar nutrición, entrenamiento y progreso. Puedes editarlo después.</p><div class="card"><h2>Datos básicos</h2><div class="formgrid"><div class="field"><label>Nombre o apodo</label><input id="obName" placeholder="¿Cómo te llamamos?"></div><div class="field"><label>Edad</label><input id="obAge" type="number" min="15" max="100" placeholder="Ej. 20"></div><div class="field"><label>Sexo para estimación metabólica</label><select id="obSex"><option value="male">Masculino</option><option value="female">Femenino</option></select></div><div class="field"><label>Estatura (cm)</label><input id="obHeight" type="number" min="120" max="230" placeholder="Ej. 176"></div><div class="field"><label>Peso actual (kg)</label><input id="obWeight" type="number" step=".1" placeholder="Ej. 70"></div><div class="field"><label>Actividad diaria</label><select id="obActivity"><option value="1.2">Mayormente sentado/a</option><option value="1.375" selected>Ligera (caminar algo)</option><option value="1.55">Moderada (activo/a)</option><option value="1.725">Alta (muy activo/a)</option></select></div></div><h2 style="margin-top:17px">¿Qué quieres conseguir?</h2><div class="chiprow" id="goalChoices"><button class="chip active" data-goal="recomp" onclick="pickGoal('recomp')">⚖️ Recomposición</button><button class="chip" data-goal="cut" onclick="pickGoal('cut')">🔥 Perder grasa</button><button class="chip" data-goal="bulk" onclick="pickGoal('bulk')">💪 Ganar músculo</button></div><div class="formgrid" style="margin-top:10px"><div class="field"><label>Días disponibles para entrenar</label><select id="obDays"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select></div><div class="field"><label>Tiempo por sesión</label><select id="obTime"><option value="30">30 min</option><option value="45" selected>45 min</option><option value="60">60 min</option><option value="90">90 min</option></select></div><div class="field"><label>Presupuesto extra mensual (USD)</label><input id="obBudget" type="number" value="10"></div><div class="field"><label>País</label><input id="obCountry" value="Ecuador"></div></div><button class="btn full" onclick="saveOnboarding()">Guardar perfil y calcular mi plan →</button></div></section>
 <section id="nutrition" class="page nutrition-page">
 <div class="eyebrow">TU ALIMENTACIÓN · HOY</div><h1>Nutrición</h1>
-<p class="nutrition-intro">Registra todo lo que comiste en una sola vez. FORGE calcula las calorías y los macros por ti.</p>
+<p class="nutrition-intro">Registra tus comidas y controla tus calorías y macros.</p>
 <div class="card nutrition-entry nutrition-quick-entry">
   <div class="row wrap" style="align-items:flex-start"><div><div class="eyebrow">REGISTRO RÁPIDO</div><h2>¿Qué comiste?</h2></div><span class="pill">En segundos</span></div>
-  <div class="field"><label for="quickMealText">Escribe tu comida</label><textarea id="quickMealText" rows="2" placeholder="Ej. avena 40 g + maní 15 g + yogur natural 150 g + guineo 1 unidad"></textarea><div class="tiny">Separa los alimentos con +, coma o “con”. Puedes escribir gramos, cucharadas o unidades.</div><div class="row wrap" style="margin-top:8px;align-items:center"><button class="btn secondary small" id="forgeVoiceButton" type="button">🎙 Dictar comida</button><span class="tiny" id="forgeVoiceStatus">Puedes editar el texto antes de registrarlo.</span></div><button class="btn full" id="analyzeQuickMealBtn" type="button" onclick="analyzeQuickMeal()">Analizar calorías y macros con IA</button><div id="quickMealAnalysis" class="ai-result hidden" aria-live="polite"></div></div>
+  <div class="field"><label for="quickMealText">Escribe tu comida</label><textarea id="quickMealText" rows="2" placeholder="Ej. avena 40 g + maní 15 g + yogur natural 150 g + guineo 1 unidad"></textarea><div class="tiny nutrition-helper">Ej.: avena 40 g + yogur 150 g + guineo 1 unidad.</div><div class="row wrap" style="margin-top:8px;align-items:center"><button class="btn secondary small" id="forgeVoiceButton" type="button">🎙 Dictar comida</button><span class="tiny" id="forgeVoiceStatus">Puedes editar el texto antes de registrarlo.</span></div><button class="btn full" id="analyzeQuickMealBtn" type="button" onclick="analyzeQuickMeal()">Analizar calorías y macros con IA</button><div id="quickMealAnalysis" class="ai-result hidden" aria-live="polite"></div></div>
   <div class="food-quantity-row"><div class="field"><label for="quickMealType">Momento</label><select id="quickMealType"><option>Desayuno</option><option>Almuerzo</option><option>Snack</option><option>Merienda</option><option>Cena</option></select></div><div class="field" style="justify-content:flex-end"><button class="btn secondary full" type="button" onclick="parseQuickMeal()">Revisar alimentos</button></div></div>
   <div id="quickMealPreview" class="quick-meal-preview" aria-live="polite"><div class="tiny">Ejemplo: “avena 40 g + maní 15 g + yogur 150 g”. Luego podrás ajustar cada cantidad.</div></div>
   <div id="quickMealTotals" class="food-auto-nutrition hidden"><div><b id="quickMealCal">0</b><small>kcal</small></div><div><b id="quickMealP">0 g</b><small>proteína</small></div><div><b id="quickMealC">0 g</b><small>carbohidratos</small></div><div><b id="quickMealF">0 g</b><small>grasas</small></div></div>
@@ -1464,7 +1464,7 @@ let trainingProfiles=[];
 let selectedTrainingProfileId=localStorage.getItem('forgeActiveTrainingProfile')||'';
 let editingTrainingProfileId='';
 let trainingPlan=baseTrainingPlan;
-let activeTrainingDay=(()=>{const d=new Date().getDay();return d===1?0:d===2?1:d===4?2:d===5?3:d===6?4:0})();
+let activeTrainingDay=(()=>{const d=(new Date().getDay()+6)%7;return Math.min(4,d)})();
 const trainingGoalNames={vshape:'Espalda en V y hombros',muscle:'Ganancia muscular',fatloss:'Pérdida de grasa y condición',toning:'Tonificar y fortalecer',health:'Salud general',strength:'Fuerza',mobility:'Movilidad y actividad suave'};
 function loadTrainingProfiles(){try{let x=JSON.parse(localStorage.getItem('forgeTrainingProfiles')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 function saveTrainingProfiles(){localStorage.setItem('forgeTrainingProfiles',JSON.stringify(trainingProfiles))}
@@ -1493,20 +1493,17 @@ function buildPersonalPlan(profile){
  const ex=(name,muscle,min=8,max=15,tip='Controla el recorrido y mantén una técnica estable.',sets=cfg.sets)=>[name,`${muscle} · ${sets}×${min}–${max}`,sets,min,max,rest,tip];
  const pools={
   chest:[
-   ex('Flexiones clásicas','Pecho y tríceps',8,15,'Cuerpo alineado; baja el pecho entre las manos.'),
-   ex('Press de pecho en el suelo con mancuernas','Pecho',8,12,'Baja hasta tocar suavemente el suelo; no rebotes.'),
-   ex('Flexiones con pausa','Pecho y tríceps',6,12,'Pausa un segundo cerca del suelo sin perder la postura.'),
-   ex('Flexiones con manos elevadas','Pecho',10,20,'Usa una superficie firme si necesitas reducir dificultad.'),
-   ex('Press cerrado en el suelo con mancuernas','Pecho y tríceps',10,15,'Mantén las mancuernas juntas y los codos cerca del torso.'),
-   ex('Flexiones declinadas','Pecho superior',6,12,'Eleva los pies solo si puedes mantener el tronco firme.')
+   ex('Flexiones clásicas','Pecho y tríceps',8,15,'Manos apenas más abiertas que hombros; baja el pecho con el cuerpo en bloque.'),
+   ex('Flexiones con pausa','Pecho y tríceps',6,12,'Pausa 2 segundos cerca del suelo; no descanses sobre el piso.'),
+   ex('Flexiones declinadas','Pecho superior',6,12,'Eleva los pies solo sobre una superficie firme y estable.'),
+   ex('Flexiones 1½ repeticiones','Pecho',6,10,'Baja, sube a mitad, vuelve a bajar y completa una repetición.'),
+   ex('Press cerrado en el suelo con mancuernas','Pecho y tríceps',10,15,'Úsalo como complemento; mantén los codos cerca del torso.')
   ],
   back:[
    ex('Remo a una mano con mancuerna','Dorsales',8,15,'Lleva el codo hacia la cadera sin girar el tronco.'),
-   ex('Remo inclinado con dos mancuernas','Espalda media',8,15,'Inclina la cadera y conserva la espalda neutra.'),
-   ex('Pullover con mancuerna en el suelo','Dorsales',10,15,'No arquees la zona lumbar al llevar los brazos atrás.'),
-   ex('Remo con pausa a una mano','Dorsales y espalda media',10,12,'Sostén un segundo la contracción junto a la cadera.'),
-   ex('Pájaros inclinados con mancuernas','Espalda alta',12,20,'Abre los brazos sin encoger los hombros.'),
-   ex('Remo pecho apoyado improvisado','Espalda media',10,15,'Apoya el pecho solo sobre una superficie firme y segura.')
+   ex('Pullover con mancuerna en el suelo','Dorsales',10,15,'Mantén costillas abajo y no arquees la zona lumbar.'),
+   ex('Remo inclinado con dos mancuernas','Espalda media',8,12,'Úsalo solo como segundo patrón de remo; espalda neutra.'),
+   ex('Pájaros inclinados con mancuernas','Espalda alta y deltoide posterior',12,20,'Abre con control y evita encoger los hombros.')
   ],
   legs:[
    ex('Sentadilla goblet','Cuádriceps y glúteos',10,15,'Sujeta una mancuerna cerca del pecho y baja con control.'),
@@ -1597,10 +1594,23 @@ function buildPersonalPlan(profile){
   // On short sessions, retain the core movement and highest-priority compound patterns.
   const items=picked.map((item,i)=>{const x=item.slice();let sets=cfg.sets;if(level==='beginner')sets=2;if(level==='advanced')sets=3;if(x[0]==='Plancha frontal'||x[0]==='Plancha lateral'){x[2]=2;x[3]=20;x[4]=45;x[5]='45 s'}else{x[2]=sets;x[1]=`${x[1].split(' · ')[0]} · ${sets}×${x[3]}–${x[4]}`;x[5]=x[0].includes('Peso muerto')||x[0].includes('Sentadilla')?'90–120 s':'60–90 s'};if(profile.limitations)x[6]+=` Ajusta el recorrido a esta limitación: ${profile.limitations}.`;return x;});
   const focusText=profile.goal==='vshape'?'Prioridad en dorsales y deltoides para desarrollar la espalda en V, manteniendo pecho, piernas y abdomen.':profile.goal==='fatloss'?'Fuerza de cuerpo completo; el entrenamiento abdominal fortalece el tronco, pero la grasa abdominal no se reduce de forma localizada.':profile.goal==='mobility'?'Movilidad suave y controlada, sin buscar fatiga.':'Rutina de hipertrofia con ejercicios variados, progresión y trabajo de abdomen planificado.';
+  const coreRotation=[
+   ex('Dead bug','Core · control',8,10,'Alterna brazo y pierna sin despegar la zona lumbar.',2),
+   ex('Plancha lateral','Oblicuos · estabilidad',20,30,'Mantén cadera alineada; cambia de lado.',2),
+   ex('Crunch inverso','Abdomen',10,15,'Eleva la pelvis sin impulso y baja despacio.',2),
+   ex('Bird dog','Core · estabilidad',8,10,'Extiende lados contrarios sin rotar la pelvis.',2),
+   ex('Plancha frontal','Abdomen · estabilidad',20,35,'Aprieta glúteos y abdomen; respira con normalidad.',2)
+  ];
+  if(split.tag==='RECUPERACIÓN'){items.push(ex('Bird dog suave','Core · activación',6,8,'Movimiento suave: estabiliza el tronco sin llegar a la fatiga.',1));}
+  else if(!items.some(x=>/abdomen|core|plancha|dead bug|bird dog|crunch/i.test(x[0]+' '+x[1]))){
+   const core=coreRotation[dayIndex%coreRotation.length].slice();
+   core[1]=`${core[1].split(' · ')[0]} · 2 series`;
+   items.push(core);
+  }
   return {name:split.name,tag:split.tag,focus:focusText,items};
  });
 }
-function applyTrainingProfile(){let p=selectedTrainingProfile();if(!p)return;if(typeof exerciseGuides!=='undefined'&&p.aiExerciseGuides)Object.assign(exerciseGuides,p.aiExerciseGuides);$('activeTrainingName').textContent=p.name;$('activeTrainingGoal').textContent=(trainingGoalNames[p.goal]||'Plan personalizado')+' · '+p.days+' días · '+p.minutes+' min';trainingPlan=buildPersonalPlan(p);activeTrainingDay=Math.min(activeTrainingDay,trainingPlan.length-1);$('trainingFrequencyLabel').textContent=`HIPERTROFIA · FRECUENCIA ${p.frequency||2}`;$('trainingSplitTitle').textContent=`Plan de ${trainingPlan.length} sesiones`;$('trainingSplitDescription').textContent=`Cada grupo muscular recibe ${p.frequency||2} estímulos semanales, con espacio para recuperarse.`;$('trainingTimeLabel').textContent=`${p.minutes} MIN`;$('trainingAiSummary').textContent=[p.equipmentAnalysis,Array.isArray(p.detectedEquipment)&&p.detectedEquipment.length?'Detectado: '+p.detectedEquipment.map(x=>x.name).join(', '):null,p.aiRoutineNotes,p.aiRoutineError?'IA no disponible: se usa una rutina local.':null].filter(Boolean).join(' · ')||'Rutina adaptada a tu objetivo y equipo. Puedes subir fotos al editar tu test para afinar los ejercicios.';$('trainingDays').style.gridTemplateColumns=`repeat(${Math.min(5,trainingPlan.length)},minmax(0,1fr))`;$('trainingDays').innerHTML=trainingPlan.map((x,i)=>`<button class="btn small secondary" data-training-day="${i}" onclick="selectTrainingDay(${i})">DÍA ${i+1}<b>${escapeHTML(x.name.split(' · ')[0].slice(0,12))}</b></button>`).join('');renderExercises()}
+function applyTrainingProfile(){let p=selectedTrainingProfile();if(!p)return;if(typeof exerciseGuides!=='undefined'&&p.aiExerciseGuides)Object.assign(exerciseGuides,p.aiExerciseGuides);$('activeTrainingName').textContent=p.name;$('activeTrainingGoal').textContent=(trainingGoalNames[p.goal]||'Plan personalizado')+' · '+p.days+' días · '+p.minutes+' min';trainingPlan=buildPersonalPlan(p);{const weekday=(new Date().getDay()+6)%7;activeTrainingDay=weekday>=5?trainingPlan.length-1:Math.min(trainingPlan.length-1,Math.round(weekday*(trainingPlan.length-1)/4));}$('trainingFrequencyLabel').textContent=`HIPERTROFIA · FRECUENCIA ${p.frequency||2}`;$('trainingSplitTitle').textContent=`Plan de ${trainingPlan.length} sesiones`;$('trainingSplitDescription').textContent=`Cada grupo muscular recibe ${p.frequency||2} estímulos semanales, con espacio para recuperarse.`;$('trainingTimeLabel').textContent=`${p.minutes} MIN`;$('trainingAiSummary').textContent=[p.equipmentAnalysis,Array.isArray(p.detectedEquipment)&&p.detectedEquipment.length?'Detectado: '+p.detectedEquipment.map(x=>x.name).join(', '):null,p.aiRoutineNotes,p.aiRoutineError?'IA no disponible: se usa una rutina local.':null].filter(Boolean).join(' · ')||'Rutina adaptada a tu objetivo y equipo. Puedes subir fotos al editar tu test para afinar los ejercicios.';$('trainingDays').style.gridTemplateColumns=`repeat(${Math.min(5,trainingPlan.length)},minmax(0,1fr))`;$('trainingDays').innerHTML=trainingPlan.map((x,i)=>`<button class="btn small secondary" data-training-day="${i}" onclick="selectTrainingDay(${i})">DÍA ${i+1}<b>${escapeHTML(x.name.split(' · ')[0].slice(0,12))}</b></button>`).join('');renderExercises()}
 function activeRoutine(){return trainingPlan[activeTrainingDay]?.items||[]}
 function trainingKey(i){let p=selectedTrainingProfile();return (p&&p.id!=='main'?p.id+'-':'')+activeTrainingDay+'-'+i}
 function selectTrainingDay(day){activeTrainingDay=day;renderExercises();localStorage.setItem('forgeV4',JSON.stringify(state))}
@@ -1656,7 +1666,7 @@ function renderExercises(){
  const sessionSets=plan.items.reduce((n,e)=>n+e[2],0);if($('sessionVolumeLabel'))$('sessionVolumeLabel').textContent=`${plan.items.length} EJERCICIOS · ${sessionSets} SERIES`;
  document.querySelectorAll('[data-training-day]').forEach(b=>{let active=Number(b.dataset.trainingDay)===activeTrainingDay;b.classList.toggle('secondary',!active);b.style.borderColor=active?'var(--purple)':'';b.style.background=active?'linear-gradient(135deg,var(--purple2),#49368d)':''});
  let completed=0,total=0;
- $('exerciseList').innerHTML=plan.items.map((e,i)=>{let key=trainingKey(i),d=state.exerciseDetails[key]||{},done=state.exerciseDone[key]||[];completed+=done.length;total+=e[2];return `<article class="exercise"><div class="row" style="align-items:flex-start"><div class="details"><b>${i+1}. ${escapeHTML(e[0])}</b><div class="exercise-meta-line">${escapeHTML(e[1])} · ${e[2]} series · ${e[3]}–${e[4]} reps</div></div><span class="pill">${done.length}/${e[2]}</span></div>${exerciseVisual(e)}<div class="set-tracker"><div class="set-tracker-head"><span>SERIES</span><small>${done.length}/${e[2]} COMPLETADAS</small></div><div class="exercise-controls">${Array.from({length:e[2]},(_,set)=>`<button type="button" aria-label="${done.includes(set)?'Desmarcar':'Completar'} serie ${set+1}" class="set-chip ${done.includes(set)?'is-done':''}" onclick="toggleSet(${i},${set})"><span>${done.includes(set)?'✓':set+1}</span></button>`).join('')}</div></div><div class="row wrap" style="gap:6px;margin:8px 0 2px;align-items:center"><span class="tiny">DESCANSO</span><button class="btn small secondary" type="button" onclick="startRestTimer('60 s')">1 min</button><button class="btn small secondary" type="button" onclick="startRestTimer('120 s')">2 min</button></div><details class="exercise-extra"><summary>Ver técnica y registrar peso</summary><div class="formgrid"><div class="field"><label>${loadLabel(e)}</label><input type="number" min="0" step=".5" placeholder="${loadPlaceholder(e)}" value="${d.weight??''}" onchange="updateExerciseDetail(${i},'weight',this.value)"><small class="tiny">${loadHint(e)}</small></div><div class="field"><label>Repeticiones logradas</label><input type="number" min="1" max="100" placeholder="${e[3]}–${e[4]}" value="${d.reps??''}" onchange="updateExerciseDetail(${i},'reps',this.value)"></div></div></details></article>`}).join('');
+ $('exerciseList').innerHTML=plan.items.map((e,i)=>{let key=trainingKey(i),d=state.exerciseDetails[key]||{},done=state.exerciseDone[key]||[];completed+=done.length;total+=e[2];return `<article class="exercise"><div class="row" style="align-items:flex-start"><div class="details"><b>${i+1}. ${escapeHTML(e[0])}</b><div class="exercise-meta-line">${escapeHTML(e[1])} · ${e[2]} series · ${e[3]}–${e[4]} reps</div></div><span class="pill">${done.length}/${e[2]}</span></div>${exerciseVisual(e)}<div class="set-tracker"><div class="set-tracker-head"><span>SERIES</span><small>${done.length}/${e[2]} COMPLETADAS</small></div><div class="exercise-controls">${Array.from({length:e[2]},(_,set)=>`<button type="button" aria-label="${done.includes(set)?'Desmarcar':'Completar'} serie ${set+1}" class="set-chip ${done.includes(set)?'is-done':''}" onclick="toggleSet(${i},${set})"><span>${done.includes(set)?'✓':set+1}</span></button>`).join('')}</div></div><div class="row wrap" style="gap:6px;margin:8px 0 2px;align-items:center"><span class="tiny">DESCANSO</span><button class="btn small secondary" type="button" onclick="startRestTimer('60 s')">1 min</button><button class="btn small secondary" type="button" onclick="startRestTimer('120 s')">2 min</button></div><details class="exercise-extra"><summary>Registrar peso y repeticiones (opcional)</summary><div class="formgrid"><div class="field"><label>${loadLabel(e)}</label><input type="number" min="0" step=".5" placeholder="${loadPlaceholder(e)}" value="${d.weight??''}" onchange="updateExerciseDetail(${i},'weight',this.value)"><small class="tiny">${loadHint(e)}</small></div><div class="field"><label>Repeticiones logradas</label><input type="number" min="1" max="100" placeholder="${e[3]}–${e[4]}" value="${d.reps??''}" onchange="updateExerciseDetail(${i},'reps',this.value)"></div></div></details></article>`}).join('');
  $('trainingProgress').textContent=`${completed}/${total} SERIES`;
 }
 function updateExerciseDetail(i,key,value){let k=trainingKey(i);state.exerciseDetails[k]=state.exerciseDetails[k]||{};state.exerciseDetails[k][key]=value===''?'':Number(value);localStorage.setItem('forgeV4',JSON.stringify(state))}
@@ -2083,6 +2093,139 @@ window.shareLevelBadge=async function(){const lv=typeof levelInfo==='function'?l
 #training .training-layout .training-section{min-width:0;padding:0;border:0;border-radius:0;background:transparent}
 #training .training-layout .training-section>.row:first-child{margin-bottom:10px}
 #training .training-layout .notice{margin-top:12px}
+</style>
+
+
+<style id="forge-6923-clean-mobile">
+/* FORGE 6.9.23 · limpieza visual móvil */
+.card,.training-intro,.training-setup,.reminder-box{box-shadow:0 8px 22px #0003!important}
+.card:after{display:none!important}
+#nutrition>.eyebrow{margin-bottom:4px}
+#nutrition>h1{margin:2px 0 5px;font-size:clamp(29px,7vw,36px)}
+#nutrition .nutrition-intro{margin:0 0 12px;font-size:12px;line-height:1.35;color:#91a3ba}
+#nutrition .nutrition-quick-entry{padding:14px!important;border-radius:18px!important;gap:9px!important}
+#nutrition .nutrition-quick-entry>.row h2{font-size:19px;margin:3px 0}
+#nutrition .nutrition-quick-entry>.row .pill{font-size:9px;padding:5px 8px}
+#nutrition #quickMealText{min-height:66px!important;height:66px!important;padding:10px 12px!important;font-size:13px;line-height:1.35}
+#nutrition .nutrition-helper{margin-top:4px;font-size:10px;line-height:1.3}
+#nutrition .nutrition-quick-entry .field{gap:5px}
+#nutrition .nutrition-quick-entry .field>label{font-size:11px}
+#nutrition #forgeVoiceButton{padding:7px 10px;min-height:34px}
+#nutrition #forgeVoiceStatus{font-size:10px}
+#nutrition #analyzeQuickMealBtn{min-height:42px!important;margin-top:8px;font-size:12px}
+#nutrition .food-quantity-row{gap:8px;margin-top:8px}
+#nutrition .food-quantity-row .field{min-width:0}
+#nutrition .food-quantity-row select{min-height:42px;padding:8px 10px}
+#nutrition #quickMealPreview{margin-top:8px;padding:8px 10px;border-radius:12px}
+#nutrition #quickMealTotals{padding:9px;margin-top:8px;gap:4px}
+#nutrition #saveQuickMeal{min-height:42px!important;margin-top:8px}
+#nutrition .photo-cta{min-height:36px!important;margin-top:6px;padding:7px 10px;font-size:11px}
+#nutrition .food-today-card{margin-top:10px;padding:14px!important}
+#nutrition .food-today-card h2{font-size:18px;margin:3px 0}
+#nutrition .nutrition-secondary{margin-top:8px;border:1px solid #26364c;border-radius:13px;background:#0c1422;padding:10px 12px}
+#nutrition .nutrition-secondary>summary{font-size:12px;color:#b6c7d9;font-weight:650}
+#nutrition .nutrition-secondary .nutrition-target{margin-top:10px;padding:14px!important}
+#nutrition .nutrition-secondary .nutrition-supplement-inner{padding:8px 0 0}
+#nutrition .legacy-food-entry{padding:12px!important;margin-top:8px}
+#training>h1{margin:3px 0 5px;font-size:clamp(29px,7vw,36px)}
+#training>p{margin:0 0 12px;font-size:12px;line-height:1.4;color:#91a3ba}
+#training .training-family{padding:14px!important;margin-bottom:10px!important;border-radius:17px!important}
+#training .training-family h2{font-size:19px}
+#training .training-family .row.wrap{gap:7px}
+#training .training-family .field{margin:0;min-width:0!important}
+#training .training-family .btn{min-height:36px;padding:7px 10px;font-size:11px}
+#training .training-hero{padding:14px!important;margin-bottom:10px!important;border-radius:18px!important}
+#training .training-hero-top h2{font-size:21px;margin:3px 0}
+#training .training-hero-top .tiny{font-size:11px}
+#training .training-week{margin-top:10px!important;gap:5px!important}
+#training .training-week .btn{min-width:0;padding:8px 3px!important;min-height:55px;border-radius:12px;font-size:10px}
+#training .training-week .btn b{display:block;font-size:9px;line-height:1.2;margin-top:4px}
+#training #forgeWeeklyActivity{padding:11px!important;margin-top:10px;border-radius:14px;background:#0c1422!important;border:1px solid #293c55!important}
+#training .forge-week-title{font-size:17px}
+#training .forge-week-foot{font-size:9px;gap:5px}
+#training .forge-week-live{display:none}
+#training .training-ai-summary{font-size:10px;line-height:1.35;margin:8px 0;color:#8fa5bc}
+#training .training-hero>.btn{min-height:34px;padding:6px 10px;font-size:10px}
+#training .training-session-inline{margin-top:10px;padding-top:10px}
+#training .training-intro h2{font-size:21px!important}
+#training .training-intro .tiny{font-size:11px;line-height:1.4}
+#training .training-summary{gap:5px!important}
+#training .training-summary .pill{font-size:9px;padding:4px 7px}
+#training .training-layout{margin-top:10px!important;padding-top:10px!important}
+#training .training-section> .row h2{font-size:18px}
+#training .section-note{font-size:10px;line-height:1.35;margin:3px 0}
+#training .exercise{padding:12px!important;margin:8px 0!important;border-radius:14px!important;background:#0d1728!important;border:1px solid #293b53!important}
+#training .exercise .details b{font-size:13px}
+#training .exercise-meta-line{font-size:10px}
+#training .exercise-extra summary{font-size:11px;color:#a8c5d8;padding:8px 0}
+#training .exercise .set-tracker{margin-top:8px}
+#training .exercise .btn.small{min-height:30px;padding:5px 9px;font-size:10px}
+#training .training-section>.row:last-child .btn{min-height:38px;font-size:11px}
+#training .training-layout>.notice{font-size:10px;line-height:1.4;padding:10px;margin-top:8px}
+#missions>p{font-size:12px;line-height:1.4}
+#missions .card{padding:13px!important}
+#missions .card h2{font-size:17px}
+#missions .card .tiny{font-size:10px;line-height:1.4}
+#missions .missions-panel,#missions .achievements-panel{background:#101a2b!important}
+#missions .mascot-collection{gap:8px}
+@media(max-width:420px){
+ .app{padding-left:12px!important;padding-right:12px!important}
+ #nutrition .nutrition-quick-entry{padding:12px!important}
+ #nutrition .food-quantity-row{grid-template-columns:1fr 1fr}
+ #training .training-family .row.wrap{align-items:center}
+ #training .training-week .btn{font-size:9px}
+ #training .training-week .btn b{font-size:8px}
+}
+</style>
+
+
+<style id="forge-6923-dashboard-refine">
+#dashboard .home-heading{margin-bottom:12px}
+#dashboard .home-greeting h1{font-size:clamp(27px,6.5vw,36px);margin:4px 0}
+#dashboard .home-greeting p{font-size:12px;margin:0;color:#9aabc0}
+#dashboard .home-grid{gap:10px}
+#dashboard .home-card{padding:14px!important;border-radius:17px!important}
+#dashboard .calorie-card{padding:16px!important}
+#dashboard .calorie-top h2{font-size:20px;margin:3px 0}
+#dashboard .calorie-main{margin:8px 0}
+#dashboard .calorie-number .home-value{font-size:clamp(34px,8vw,46px)}
+#dashboard .calorie-ring{width:112px;height:112px}
+#dashboard .macro-compact{gap:7px;margin-top:10px}
+#dashboard .macro-compact>div{padding:9px!important;border-radius:12px!important}
+#dashboard .macro-compact b{font-size:14px}
+#dashboard .macro-compact span{font-size:10px}
+#dashboard .home-card-head{gap:8px}
+#dashboard .home-card .home-value{font-size:30px}
+#dashboard .home-card .tiny{font-size:10px}
+#dashboard .home-icon{width:34px;height:34px;font-size:17px}
+#dashboard .water-actions{gap:6px;margin-top:8px}
+#dashboard .water-actions .btn{min-height:34px;padding:6px 8px;font-size:10px}
+#dashboard .text-action{font-size:10px}
+#dashboard .home-section-title{margin:14px 0 8px}
+#dashboard .home-section-title h2{font-size:19px}
+#dashboard .home-secondary{gap:9px}
+#dashboard .home-action-card{padding:13px!important}
+#dashboard .home-action-card h3{font-size:15px}
+#dashboard .home-action-card p{font-size:10px;line-height:1.35}
+#dashboard .home-action-card .btn{min-height:36px;padding:7px 9px;font-size:10px}
+#dashboard .home-footer{padding:10px 12px;margin-top:10px}
+#dashboard .home-footer p{font-size:10px;line-height:1.35}
+#training .training-ai-summary{max-height:36px;overflow:hidden}
+#training .exercise-visual summary{font-size:11px;padding:7px 0;color:#8ddbe5}
+#training .guide-step p{font-size:11px;line-height:1.45}
+#training .guide-warning{font-size:10px;line-height:1.4}
+</style>
+
+
+<style id="forge-6923-tone-down">
+body{background:linear-gradient(180deg,#090e18 0%,#0a101b 56%,#080d16 100%)!important}
+body:before{opacity:.055!important}
+.card,.training-intro,.training-setup,.reminder-box{background:linear-gradient(145deg,#131e2d,#0e1725 88%)!important;border-color:#2a3b50!important}
+#dashboard .calorie-card,#training .training-hero{background:linear-gradient(145deg,#152337,#111a2b 88%)!important;border-color:#344b64!important}
+#nutrition .nutrition-entry{background:linear-gradient(145deg,#141f2e,#101927 90%)!important;border-color:#2c4056!important}
+#training .training-family,#training #forgeWeeklyActivity{box-shadow:none!important}
+.btn.secondary{background:#172437;border-color:#354b62}
+#training .training-week .btn:not(.secondary){background:#1b2b3e!important;border-color:#46627a!important}
 </style>
 
 </body></html>

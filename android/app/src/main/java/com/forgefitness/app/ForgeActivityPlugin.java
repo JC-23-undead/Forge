@@ -85,8 +85,13 @@ public class ForgeActivityPlugin extends Plugin {
     private com.getcapacitor.JSObject readStepData() {
         android.content.SharedPreferences p = getContext().getSharedPreferences("forge_steps", 0);
         com.getcapacitor.JSObject out = new com.getcapacitor.JSObject();
-        out.put("count", p.getInt("count", 0));
-        out.put("date", p.getString("date", ""));
+        String savedDate = p.getString("date", "");
+        String currentDate = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        // Never expose yesterday's count as today's activity. Keep the saved date
+        // untouched so ForgeStepService can establish a fresh sensor baseline
+        // on the first sensor event of the new day.
+        out.put("count", currentDate.equals(savedDate) ? p.getInt("count", 0) : 0);
+        out.put("date", savedDate);
         out.put("available", p.getBoolean("available", false));
         out.put("enabled", p.getBoolean("enabled", false));
         out.put("source", "phone");
