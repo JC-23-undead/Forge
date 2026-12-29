@@ -198,7 +198,7 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
                 active++; if(shown>=(compact?1:3))continue; shown++;
                 String sid=item.optString("id",""); boolean done=taken.contains(sid);
                 boolean creatine=(item.optString("name","")+" "+item.optString("category","")).toLowerCase(Locale.ROOT).contains("creatina");
-                int rowLayout=compact?R.layout.forge_widget_supplement_row_inline:R.layout.forge_widget_supplement_row_compact;
+                int rowLayout=creatine?(compact?R.layout.forge_widget_creatine_square_compact:R.layout.forge_widget_creatine_square):(compact?R.layout.forge_widget_supplement_row_inline:R.layout.forge_widget_supplement_row_compact);
                 RemoteViews row=new RemoteViews(c.getPackageName(),rowLayout);
                 row.setImageViewBitmap(R.id.widgetSupplementWeekRing,weeklySupplementRing(item,160));
                 row.setTextViewText(R.id.widgetSupplementName,item.optString("name","Suplemento"));
