@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="13dp" android:background="@drawable/forge_widget_bg">
+    android:orientation="vertical" android:padding="16dp" android:background="@drawable/forge_widget_bg">
 
     <LinearLayout android:id="@+id/widgetHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="9dp">
         <TextView android:fontFamily="sans" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="◈  FORGE  /  SYSTEM WINDOW" android:textColor="#B9F4FF" android:textStyle="bold" android:textSize="12sp" android:letterSpacing="0.06" />
@@ -9,7 +9,7 @@
     </LinearLayout>
     <TextView android:fontFamily="sans" android:layout_width="match_parent" android:layout_height="1dp" android:background="#345C7A" android:text="" />
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:background="@drawable/forge_widget_stats_panel">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp" android:layout_marginTop="7dp" android:layout_marginBottom="7dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:background="@drawable/forge_widget_stats_panel">
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
             <ImageView android:id="@+id/widgetCalorieRing" android:layout_width="66dp" android:layout_height="66dp" android:contentDescription="Progreso de calorías" />
             <TextView android:fontFamily="sans" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ENERGÍA" android:textColor="#8DAFC9" android:textSize="9sp" android:textStyle="bold" android:paddingTop="3dp" />
@@ -32,11 +32,11 @@
     </LinearLayout>
 
     <TextView android:fontFamily="sans" android:layout_width="match_parent" android:layout_height="1dp" android:background="#294760" android:text="" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="7dp" android:layout_marginTop="5dp" android:background="@drawable/forge_widget_stats_panel">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp" android:layout_marginTop="8dp" android:background="@drawable/forge_widget_stats_panel">
         <TextView android:fontFamily="sans" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ENTRENAMIENTOS ESTA SEMANA" android:textColor="#9CB9D0" android:textSize="9sp" android:textStyle="bold" />
         <TextView android:fontFamily="sans" android:id="@+id/widgetTrainingProgress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 / 3 días" android:textColor="#70E3D0" android:textSize="12sp" android:textStyle="bold" />
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="8dp" android:paddingBottom="5dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="11dp" android:paddingBottom="8dp">
         <TextView android:fontFamily="sans" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="SUPLEMENTOS" android:textColor="#D7C8FF" android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.08" />
         <TextView android:fontFamily="sans" android:id="@+id/widgetSuppCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 ACTIVOS" android:textColor="#9AABCB" android:textSize="9sp" />
     </LinearLayout>
