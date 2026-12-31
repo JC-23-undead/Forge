@@ -85,14 +85,38 @@ public class ForgeActivityPlugin extends Plugin {
     private com.getcapacitor.JSObject readStepData() {
         android.content.SharedPreferences p = getContext().getSharedPreferences("forge_steps", 0);
         com.getcapacitor.JSObject out = new com.getcapacitor.JSObject();
-        out.put("count", p.getInt("count", 0));
-        out.put("date", p.getString("date", ""));
+        String savedDate = p.getString("date", "");
+        String currentDate = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        // Never expose yesterday's count as today's activity. Keep the saved date
+        // untouched so ForgeStepService can establish a fresh sensor baseline
+        // on the first sensor event of the new day.
+        out.put("count", currentDate.equals(savedDate) ? p.getInt("count", 0) : 0);
+        out.put("date", savedDate);
         out.put("available", p.getBoolean("available", false));
         out.put("enabled", p.getBoolean("enabled", false));
         out.put("source", "phone");
         return out;
     }
 
+
+    @PluginMethod
+    public void setWidgetRank(PluginCall call) {
+        try {
+            android.content.SharedPreferences prefs = getContext().getSharedPreferences("forge_widget", 0);
+            int level = Math.max(1, call.getInt("level", 1));
+            String rankName = call.getString("rankName", "Chispa");
+            String rankSigil = call.getString("rankSigil", "✧");
+            prefs.edit().putInt("level", level)
+                    .putString("rankName", rankName)
+                    .putString("rankSigil", rankSigil).apply();
+            ForgeWidgetProvider.updateAll(getContext());
+            com.getcapacitor.JSObject result = new com.getcapacitor.JSObject();
+            result.put("updated", true);
+            call.resolve(result);
+        } catch (Exception e) {
+            call.reject("No se pudo actualizar el rango del widget: " + e.getMessage());
+        }
+    }
 
     @PluginMethod
     public void syncWidgetData(PluginCall call) {

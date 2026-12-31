@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="9dp" android:paddingBottom="9dp"
+    android:background="@drawable/forge_widget_stats_panel">
+    <ImageView android:id="@+id/widgetSupplementWeekRing" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginEnd="9dp" android:contentDescription="Registro semanal del suplemento" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
+        <TextView android:fontFamily="sans" android:id="@+id/widgetSupplementName" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Creatina" android:textColor="#F3F6FC" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:fontFamily="sans" android:id="@+id/widgetSupplementDose" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="5 g · Diaria" android:textColor="#AAB8CA" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" android:layout_marginTop="2dp" />
+    </LinearLayout>
+    <TextView android:fontFamily="sans" android:id="@+id/widgetSupplementAction" android:layout_width="72dp" android:layout_height="32dp" android:layout_marginStart="8dp" android:gravity="center" android:background="@drawable/forge_widget_creatine_action" android:text="Tomar" android:textColor="#E8F8FA" android:textSize="10sp" android:textStyle="bold" />
+</LinearLayout>

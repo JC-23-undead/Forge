@@ -172,6 +172,9 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
         v.setTextViewText(R.id.widgetWater,String.format(Locale.getDefault(),"%,d / %,d ml",water,waterGoal));
         v.setTextViewText(R.id.widgetStepsBig,String.format(Locale.getDefault(),"%,d",stepCount));
         v.setTextViewText(R.id.widgetSteps,"Meta 8.000 · "+Math.min(100,Math.round(stepCount*100f/8000))+"%");
+        int forgeLevel=Math.max(1,p.getInt("level",1));
+        String rankSigil=p.getString("rankSigil","✧");
+        v.setTextViewText(R.id.widgetRankBadge,rankSigil+" NIV "+forgeLevel);
 
         v.setTextViewText(R.id.widgetTrainingProgress, p.getInt("trainingDone",0)+" / "+Math.max(1,p.getInt("trainingGoal",3))+" días");
         LinearLayoutPlaceholder.addSupplements(c,v,p,compact);
@@ -192,10 +195,10 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
             int active=0,shown=0;
             for(int i=0;i<list.length();i++){
                 JSONObject item=list.optJSONObject(i); if(item==null||!"Activo".equalsIgnoreCase(item.optString("status","Activo")))continue;
-                active++; if(shown>=(compact?2:3))continue; shown++;
+                active++; if(shown>=(compact?1:3))continue; shown++;
                 String sid=item.optString("id",""); boolean done=taken.contains(sid);
                 boolean creatine=(item.optString("name","")+" "+item.optString("category","")).toLowerCase(Locale.ROOT).contains("creatina");
-                int rowLayout=R.layout.forge_widget_supplement_row_compact;
+                int rowLayout=creatine?(compact?R.layout.forge_widget_creatine_square_compact:R.layout.forge_widget_creatine_square):(compact?R.layout.forge_widget_supplement_row_inline:R.layout.forge_widget_supplement_row_compact);
                 RemoteViews row=new RemoteViews(c.getPackageName(),rowLayout);
                 row.setImageViewBitmap(R.id.widgetSupplementWeekRing,weeklySupplementRing(item,160));
                 row.setTextViewText(R.id.widgetSupplementName,item.optString("name","Suplemento"));
