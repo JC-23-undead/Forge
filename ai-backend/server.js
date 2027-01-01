@@ -299,14 +299,13 @@ app.post("/api/analyze-food", async (req, res) => {
     }
 
     const cleanBase64 = imageBase64.replace(/^data:image\/[^;]+;base64,/, "");
-    const system = `Analiza fotografías de comida para una aplicación de nutrición.
-Devuelve SOLO JSON válido con estas claves:
-foodName (string), estimatedGrams (number), calories (number), protein (number),
-carbs (number), fat (number), meal (string), confidence (number entre 0 y 1),
-items (array de objetos con name, grams, calories, protein, carbs y fat),
-notes (string).
-Estima porciones con prudencia. No afirmes exactitud: aclara en notes que son estimaciones visuales.
-Si no puedes identificar el alimento, indícalo y usa confianza baja.`;
+    const context = safeObject(body.context);
+    const country = safeString(context.country, 80) || "Ecuador";
+    const system = `Eres un analista nutricional visual prudente para una app usada en ${country}. Examina toda la imagen antes de estimar.
+Devuelve SOLO JSON válido con: foodName (string), estimatedGrams (number, peso comestible total estimado), calories (number), protein (number), carbs (number), fat (number), meal (string), confidence (number entre 0 y 1), items (array con name, grams, calories, protein, carbs y fat), notes (string).
+REGLAS DE CALIDAD: identifica por separado cada componente visible del plato y estima gramos por componente; distingue arroz cocido de crudo, carnes con/sin hueso, fritura/aceite/salsas y bebidas. Reconoce preparaciones habituales de Ecuador cuando haya evidencia visual (por ejemplo arroz, menestra, seco, hornado, encebollado, bolón, tigrillo, llapingachos), pero no asumas el nombre regional si no se distingue. No inventes ingredientes ocultos ni cantidades exactas. Usa referencias visuales de tamaño solo si existen; si no hay escala, declara que el gramaje tiene incertidumbre.
+Calcula calorías y macros sumando los componentes, con valores nutricionales coherentes para alimentos ya cocidos/preparados. Evita duplicar aceite o acompañamientos. Si hay varios alimentos, no los reduzcas a un único ingrediente genérico.
+La confianza debe ser HONESTA y variar según visibilidad, identificación y posibilidad de estimar porciones: baja (0.30–0.55) si el plato está oculto/borroso o no hay escala y la comida es ambigua; media (0.56–0.79) si se reconocen alimentos pero la porción es incierta; alta (0.80–0.93) solo si los componentes y la porción son claramente visibles. Nunca repitas un valor por defecto; no uses 0.83 salvo que la evidencia lo justifique. Explica los supuestos y límites en notes. Responde en español.`;
 
     const data = await callGemini({
       systemInstruction: { parts: [{ text: system }] },
